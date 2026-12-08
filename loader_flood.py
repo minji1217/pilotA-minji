@@ -100,6 +100,10 @@ GT_CODE_COLUMN: str = "sgg_code"
 GT_LS_FLAG_COLUMN: str = "ls_flag"
 GT_FL_FLAG_COLUMN: str = "fl_flag"
 
+# 통계 시트의 note 컬럼. 피해 엑셀에 줄이 없어 0으로 채운 시군구에는 이 글로 시작하는 메모가 있다.
+NOTE_COLUMN: str = "note"
+NO_REPORT_NOTE_PREFIX: str = "피해 엑셀에 줄이 없어"
+
 MISSING_MARKS: tuple[str, ...] = ("", "-", "–", "—")
 NA_TEXTS: tuple[str, ...] = ("", "NA", "NaN", "nan", "N/A")
 
@@ -133,14 +137,31 @@ class FloodConfig:
         침수 정답 fl_flag의 NA(침수흔적도에 기록 없음)를 어떻게 볼지.
         False = "모름"으로 두고 평가에서 뺀다 (지진 lq_flag와 같은 규칙).
         True  = "안 잠김(0)"으로 본다.
+
+    mask_channels
+        모델이 보지 않게 가릴 피해 채널 이름들. 가린 채널은 모든 행에서 obs_mask=False가 된다.
+        예: ("flooded",) = 주택 침수 채널을 가린다.
+        주택 침수는 FL(침수)을 거의 직접 알려 주는 칸이라, 넣은 결과와 가린 결과를 비교하려고 둔 선택지다.
+        주의: 채널 하나를 전부 가리면 regression.py의 initialize_from_batch()가
+        "Exposure 합은 모든 채널에서 0보다 커야 합니다"로 멈춘다. 학습까지 하려면 그쪽 확인이 필요하다.
+
+    no_report_as_missing
+        피해 엑셀에 줄이 없어 0으로 채운 시군구(note 컬럼에 표시)를 어떻게 볼지.
+        False = 피해 0건으로 본다 (정부 공식 집계 기준).
+        True  = "모름"으로 본다. 그 행의 피해 6채널이 모두 obs_mask=False가 된다.
     """
 
     intensity_column: str = "rain_total(mm)"
     housing_exposure_column: str = "households_general"
     placeholder_prior: float | None = None
     fl_na_as_zero: bool = False
+    mask_channels: tuple[str, ...] = ()
+    no_report_as_missing: bool = False
 
     def __post_init__(self) -> None:
+        unknown = [c for c in self.mask_channels if c not in FLOOD_CHANNELS]
+        if unknown:
+            raise ValueError(f"mask_channels에 없는 채널 이름이 있습니다: {unknown}. 쓸 수 있는 이름: {FLOOD_CHANNELS}")
         if self.placeholder_prior is not None and not 0.0 <= self.placeholder_prior <= 1.0:
             raise ValueError("placeholder_prior는 0~1 사이여야 합니다.")
 
@@ -251,6 +272,15 @@ def _prepare_stats_sheet(path: str | Path, event: str, config: FloodConfig) -> p
 
     result = pd.DataFrame({CODE_COLUMN: df[CODE_COLUMN]})
 
+    # 피해 엑셀에 줄이 없어 0으로 채운 시군구. 통계 엑셀의 note 컬럼으로 알아본다.
+    if NOTE_COLUMN in df.columns:
+        no_report = df[NOTE_COLUMN].astype("string").str.strip().str.startswith(NO_REPORT_NOTE_PREFIX).fillna(False).astype(bool)
+    elif config.no_report_as_missing:
+        raise ValueError(f"[{event}] no_report_as_missing=True인데 통계 시트에 '{NOTE_COLUMN}' 컬럼이 없습니다.")
+    else:
+        no_report = pd.Series(False, index=df.index)
+    result["no_report"] = no_report
+
     for channel in FLOOD_CHANNELS:
         total = pd.Series(0.0, index=df.index)
         observed = pd.Series(True, index=df.index)
@@ -260,6 +290,11 @@ def _prepare_stats_sheet(path: str | Path, event: str, config: FloodConfig) -> p
             values, column_observed = _parse_count(df[column], sheet_name=event, column_name=column)
             total = total + values
             observed = observed & column_observed
+
+        if channel in config.mask_channels:
+            observed = pd.Series(False, index=df.index)
+        if config.no_report_as_missing:
+            observed = observed & ~no_report
 
         result[channel] = total.where(observed, 0.0)
         result[f"obs_{channel}"] = observed
@@ -641,6 +676,10 @@ if __name__ == "__main__":
                         help="빈 prior를 채울 임시 숫자. 모양 점검 전용")
     parser.add_argument("--fl-na-as-zero", action="store_true",
                         help="침수 정답의 NA를 0(안 잠김)으로 본다")
+    parser.add_argument("--mask-channel", action="append", default=[], choices=FLOOD_CHANNELS,
+                        help="모델이 보지 않게 가릴 피해 채널. 여러 번 쓸 수 있다. 예: --mask-channel flooded")
+    parser.add_argument("--no-report-as-missing", action="store_true",
+                        help="피해 엑셀에 줄이 없어 0으로 채운 시군구를 0이 아니라 모름으로 본다")
     args = parser.parse_args()
 
     cfg = FloodConfig(
@@ -648,6 +687,8 @@ if __name__ == "__main__":
         housing_exposure_column=args.housing_exposure,
         placeholder_prior=args.placeholder_prior,
         fl_na_as_zero=args.fl_na_as_zero,
+        mask_channels=tuple(args.mask_channel),
+        no_report_as_missing=args.no_report_as_missing,
     )
 
     flood_batch, flood_gt = load_flood_eval_inputs(args.stats, args.material, args.gt, cfg)
