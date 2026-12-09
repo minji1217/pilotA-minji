@@ -28,7 +28,7 @@ PilotABatch / EvalGroundTruthBatch를 만든다.
     pgv                 PGV                      강우량 (기간 합계 또는 하루 최대)
     pi_ls               LS_prior(평균)           LS_prior
     pi_lq               LQ_prior(평균)           FL_prior  ← 두 번째 상태 자리에 침수(FL)를 넣는다
-    z_wood              wooden_ratio 표준화      detached_ratio(단독주택 비율) 표준화
+    z_wood              wooden_ratio 표준화      wooden_ratio(일반목구조 건물 비율, 2020.07 국토정보플랫폼) 표준화
     z_mtn               mountain_ratio 표준화    mountain_ratio(임야 ÷ 전체) 표준화 → LS prior의 κ·z_mtn
     log_k_ls            log(면적/7.5″ 칸)        log(면적/30″ 칸)  (LHASA 칸 크기, 설정으로 바꿈)
     log_k_lq            log(면적/15″ 칸)         0  (FL prior에 칸 개념이 생기면 설정으로 바꿈)
@@ -114,7 +114,7 @@ GT_CODE_COLUMNS: tuple[str, ...] = ("muni_code", "sgg_code")
 
 # 최종 모델(followup4-lq-J-labels)이 요구하는 공변량·면적 항의 원천 칸
 SIDO_COLUMN: str = "시도"
-WOOD_COLUMN: str = "detached_ratio"      # 단독주택 비율 = 지진 wooden_ratio 자리 → z_wood
+WOOD_COLUMN: str = "wooden_ratio"        # 목조 비율 = 지진 wooden_ratio 자리 → z_wood. 일본은 목조 자료가 없어 단독주택 비율로 대신했고, 한국은 목조를 직접 쓴다 (detached_ratio는 엑셀에 비교용으로 남김)
 MOUNTAIN_COLUMN: str = "mountain_ratio"  # 임야 ÷ 전체 면적 = 지진 mountain_ratio 자리 → z_mtn
 AREA_COLUMN: str = "area_km2"            # prior·강우 시트의 시군구 면적
 
@@ -508,7 +508,7 @@ def _standardize_covariates(df: pd.DataFrame) -> pd.DataFrame:
     """
     지진 loader._standardize_vulnerability_covariates와 같은 규칙.
     최종 모델 행 전체를 기준으로 z-score를 만든다. 원비율은 그대로 두고 z_wood / z_mtn을 더한다.
-        z_wood = (detached_ratio - 평균) / 표준편차
+        z_wood = (wooden_ratio - 평균) / 표준편차
         z_mtn  = (mountain_ratio - 평균) / 표준편차
     표준편차가 0이면 계수를 배울 수 없어서 멈춘다.
     """
