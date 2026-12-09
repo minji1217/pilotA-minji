@@ -122,7 +122,7 @@ example = f'''<div class="ex">
 block = f'''<!--TRACE_MAP_START-->
     <div class="mapwrap">{svg}</div>
     {legend}
-    <p class="note" style="margin-top:6px">색은 이 기간(2020.7.28~8.11)에 침수가 시작된 기록 수. 시군구에 마우스를 올리면 건수와 주택 침수 동수가 나옴. 울릉군은 위치를 옮겨 그림.</p>
+    <p class="note" style="margin-top:6px">공식 침수흔적도를 그대로 옮긴 것이 아니라, 기록 수를 시군구별로 세어 칠한 그림임. 색은 이 기간(2020.7.28~8.11)에 침수가 시작된 기록 수. 시군구에 마우스를 올리면 건수와 주택 침수 동수가 나옴. 울릉군은 위치를 옮겨 그림.</p>
     {example}
     <!--TRACE_MAP_END-->'''
 
