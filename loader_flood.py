@@ -28,7 +28,7 @@ PilotABatch / EvalGroundTruthBatch를 만든다.
     pgv                 PGV                      강우량 (기간 합계 또는 하루 최대)
     pi_ls               LS_prior(평균)           LS_prior
     pi_lq               LQ_prior(평균)           FL_prior  ← 두 번째 상태 자리에 침수(FL)를 넣는다
-    z_wood              wooden_ratio 표준화      wooden_ratio(일반목구조 건물 비율, 2020.07 국토정보플랫폼) 표준화
+    z_wood              wooden_ratio 표준화      wooden_ratio(목조 집에 사는 세대 ÷ 집에 사는 세대, 2020.07 건축물대장) 표준화
     z_mtn               mountain_ratio 표준화    mountain_ratio(임야 ÷ 전체) 표준화 → LS prior의 κ·z_mtn
     log_k_ls            log(면적/7.5″ 칸)        log(면적/30″ 칸)  (LHASA 칸 크기, 설정으로 바꿈)
     log_k_lq            log(면적/15″ 칸)         0  (FL prior에 칸 개념이 생기면 설정으로 바꿈)
