@@ -148,6 +148,8 @@ def geom_hint(g):
             guess = '경위도(WGS84)로 보임'
         elif 700000 < xs[0] < 1400000 and 1400000 < ys[0] < 2200000:
             guess = 'EPSG:5179(UTM-K)로 보임'
+        elif 13000000 < xs[0] < 15000000 and 3800000 < ys[0] < 4700000:
+            guess = 'EPSG:3857(웹 메르카토르)로 보임'
         elif 100000 < xs[0] < 700000 and 100000 < ys[0] < 800000:
             guess = 'EPSG:5186 계열(중부원점 등)로 보임'
     return (kind.group(kind.lastindex) if kind else '형식 모름'), (srid.group(1) if srid else ''), rng, guess, len(s)
@@ -189,6 +191,7 @@ def selftest():
     assert parse(json.dumps({'body': [dict(SN='9', FLDN_YR='2020')], 'totalCount': 1}), 'K')[1][0]['SN'] == '9'
     assert geom_hint(rows[0]['GEOM'])[0] == 'POLYGON' and 'UTM-K' in geom_hint(rows[0]['GEOM'])[3]
     assert 'WGS84' in geom_hint(rows[1]['GEOM'])[3]
+    assert '3857' in geom_hint('POLYGON((14391405.95 4297942.32,14391326.56 4297765.22,14391405.95 4297942.32))')[3]
     assert 'SECRET' not in scrub('a SECRET%2B b SECRET+', 'SECRET')
     save(rows, prefix='selftest_')
     assert sum(1 for _ in open('selftest_trace_2020jangma_geom.csv', encoding='utf-8-sig')) == 2
