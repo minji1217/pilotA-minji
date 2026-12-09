@@ -19,8 +19,12 @@ assert np.allclose(b.z_wood.numpy(), (w - w.mean()) / w.std(ddof=1)) and np.allc
 a = mt.loc[codes, 'area_km2'].to_numpy(float); lat = st.loc[codes, '시도'].map(SIDO_CAPITAL_LAT).to_numpy(float); d = 30/3600
 assert np.allclose(b.log_k_ls.numpy(), np.log(a / ((d*111.32*np.cos(np.radians(lat))) * (d*111.32))))
 assert (b.log_k_lq == 0).all() and (b.log_cov_ls == 0).all()
-assert int(b.lq_label_mask.sum()) == 65 and int(b.lq_label[b.lq_label_mask].sum()) == 65 and int(b.ls_label_mask.sum()) == 0
-print('batch', b.batch_size, '행 | z_wood·z_mtn 표준화 대조 통과 | log_k_ls', round(b.log_k_ls.min().item(), 2), '~', round(b.log_k_ls.max().item(), 2), '| FL 라벨 65 (전부 1), LS 라벨 0')
+gt = {k: pd.read_excel(G, sheet_name=f'2020 장마({k})', header=2, dtype={'muni_code': str}).set_index('muni_code')[c].reindex(codes)
+      for k, c in (('LS', 'ls_flag'), ('FL', 'fl_flag'))}
+for lab, mask, s in ((b.ls_label, b.ls_label_mask, gt['LS']), (b.lq_label, b.lq_label_mask, gt['FL'])):
+    assert mask.numpy().tolist() == s.notna().tolist() and lab[mask].numpy().tolist() == s.dropna().astype(int).tolist()
+n = lambda s: f"{int(s.notna().sum())} (1={int((s == 1).sum())}, 0={int((s == 0).sum())})"
+print('batch', b.batch_size, '행 | z_wood·z_mtn 표준화 대조 통과 | log_k_ls', round(b.log_k_ls.min().item(), 2), '~', round(b.log_k_ls.max().item(), 2), '| 엑셀과 대조한 라벨: LS', n(gt['LS']), '/ FL', n(gt['FL']))
 torch.manual_seed(0)
 reg, like = DamageRegression(reference_event_idx=0), DamageLikelihood()
 pri = AreaPrior(mode='fixed-cov-mtn', lq_b_only=True, b_min=-20.0, b_max=20.0)
