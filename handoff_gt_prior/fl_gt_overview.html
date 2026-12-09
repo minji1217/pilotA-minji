@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>침수 정답 한눈에</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --hair:#e7e7e7; --axis:#c2c2c2;
+  --border:rgba(11,11,11,0.10);
+  --one:#257de0; --zero:#f47230; --na:#d5d5d5; --na-ink:#191919;
+  --b1:#0f4a96; --b1-ink:#ffffff; --b2:#257de0; --b3:#84b9f3; --b3-ink:#0b0b0b;
+  --reason:#8a8a8a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --hair:#303030; --axis:#474747;
+    --border:rgba(255,255,255,0.10);
+    --one:#338ced; --zero:#e76624; --na:#4a4a4a; --na-ink:#efefef;
+    --b1:#84b9f3; --b1-ink:#0b0b0b; --b2:#338ced; --b3:#1757ac; --b3-ink:#ffffff;
+    --reason:#8a8a8a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --hair:#303030; --axis:#474747;
+  --border:rgba(255,255,255,0.10);
+  --one:#338ced; --zero:#e76624; --na:#4a4a4a; --na-ink:#efefef;
+  --b1:#84b9f3; --b1-ink:#0b0b0b; --b2:#338ced; --b3:#1757ac; --b3-ink:#ffffff;
+  --reason:#8a8a8a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--ink2);margin:0 0 20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 18px 16px;margin:0 0 16px}
+.card h2{font-size:16px;margin:0 0 2px}
+.card .note{color:var(--ink2);font-size:13px;margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.tile .lab{color:var(--ink2);font-size:13px;display:flex;align-items:center;gap:6px}
+.tile .val{font-size:34px;font-weight:600;line-height:1.15}
+.tile .unit{font-size:14px;color:var(--ink2);font-weight:400;margin-left:2px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.row{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;margin:8px 0}
+.row .name{font-size:14px}
+.seg{display:flex;gap:2px;height:28px}
+.seg > div{border-radius:4px;display:flex;align-items:center;padding:0 8px;font-size:13px;font-weight:600;color:#fff;min-width:0;white-space:nowrap;cursor:default;outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--ink2);font-size:13px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.flow{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.src{display:grid;gap:8px}
+.src > div{border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.src b{display:block}
+.src small{color:var(--ink2)}
+.arrow{color:var(--ink2);font-size:22px;text-align:center}
+.rule{border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px}
+.rule .big{font-size:20px;font-weight:600}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(150px,44%) 1fr;gap:10px;align-items:center;font-size:14px}
+.track{display:flex;align-items:center;gap:8px}
+.track i{display:block;height:18px;background:var(--reason);border-radius:0 4px 4px 0;min-width:2px;cursor:default}
+.track span{font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--hair)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--ink2);font-size:13px}
+ul.weak{margin:0;padding-left:18px}
+ul.weak li{margin:4px 0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:6px;font-size:12.5px;max-width:280px;opacity:0;transition:opacity .08s;z-index:10}
+@media (max-width:560px){
+  .tiles{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}
+  .row{grid-template-columns:1fr}
+  .bar{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>침수 정답(FL GT) 한눈에</h1>
+  <p class="sub">2020 장마 (2020.7.28 ~ 8.11) · 시군구 229곳 · 2026-12-09 기준</p>
+
+  <div class="tiles" style="margin-bottom:16px">
+    <div class="tile"><div class="lab"><span class="sw" style="background:var(--one)"></span>침수 있었음 (1)</div><div class="val">139<span class="unit">곳</span></div></div>
+    <div class="tile"><div class="lab"><span class="sw" style="background:var(--zero)"></span>침수 없었음 (0)</div><div class="val">0<span class="unit">곳</span></div></div>
+    <div class="tile"><div class="lab"><span class="sw" style="background:var(--na)"></span>모름 (NA)</div><div class="val">90<span class="unit">곳</span></div></div>
+  </div>
+
+  <section class="card">
+    <h2>① 어떻게 1을 줬나</h2>
+    <p class="note">세 자료 중 하나라도 "침수가 있었다"고 하면 1이야.</p>
+    <div class="flow">
+      <div class="src">
+        <div><span class="sw" style="background:var(--axis);margin-top:5px"></span><div><b>피해표</b><small>침수된 집이 1동 이상 · 129곳</small></div></div>
+        <div><span class="sw" style="background:var(--axis);margin-top:5px"></span><div><b>침수흔적도</b><small>이 기간 침수 기록이 1건 이상 · 65곳</small></div></div>
+        <div><span class="sw" style="background:var(--axis);margin-top:5px"></span><div><b>신문 기사</b><small>집·도로·논이 잠겼다고 적힘 · 10곳</small></div></div>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="rule"><div class="big">하나라도 해당 → 1</div>흔적도 65곳은 모두 피해표 129곳 안에 있어.<br>129 + 기사 10 = <b>139곳</b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>② 1인 139곳은 어떤 근거인가</h2>
+    <p class="note">왼쪽일수록 근거가 여러 개 겹친 곳이야.</p>
+    <div class="seg" role="img" aria-label="1인 139곳의 근거: 피해표와 침수흔적도 둘 다 65곳, 피해표만 64곳, 기사만 10곳">
+      <div style="flex:65;background:var(--b1);color:var(--b1-ink)" tabindex="0" data-tip="피해표 + 침수흔적도 둘 다: 65곳 (139곳 중 47%)">65</div>
+      <div style="flex:64;background:var(--b2)" tabindex="0" data-tip="피해표의 주택 침수만: 64곳 (46%)">64</div>
+      <div style="flex:10;background:var(--b3);color:var(--b3-ink)" tabindex="0" data-tip="신문 기사만: 10곳 (7%). 원문은 GPT가 확인">10</div>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--b1)"></span>피해표 + 침수흔적도</span>
+      <span><span class="sw" style="background:var(--b2)"></span>피해표만 (주택 침수)</span>
+      <span><span class="sw" style="background:var(--b3)"></span>신문 기사만</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>③ NA 90곳은 왜 모름인가</h2>
+    <p class="note">"기록이 없다"만으로는 0을 주지 않아서 NA로 남았어.</p>
+    <div class="bars">
+      <div class="bar"><div>침수 기록이 없음<br><small style="color:var(--ink2)">흔적도 없음 + 주택 침수 0동 또는 피해표에 줄 없음</small></div><div class="track"><i style="width:78%" tabindex="0" data-tip="침수 기록 없음: 78곳 (피해표 줄 있음 49, 줄 없음 29)"></i><span>78</span></div></div>
+      <div class="bar"><div>강 안쪽 둔치만 잠김<br><small style="color:var(--ink2)">어떻게 셀지 교수님 결정 대기</small></div><div class="track"><i style="width:8%" tabindex="0" data-tip="둔치·하천구역 침수: 8곳 (용산·성동·도봉·양천·강서·금천·영등포·서초)"></i><span>8</span></div></div>
+      <div class="bar"><div>"침수 없음" 자료는 있음<br><small style="color:var(--ink2)">범위 불명 또는 원문 미확인</small></div><div class="track"><i style="width:3%" tabindex="0" data-tip="음성 유력 후보: 3곳 (서울 중구, 제주시, 서귀포시)"></i><span>3</span></div></div>
+      <div class="bar"><div>대구 북구<br><small style="color:var(--ink2)">기사가 마을 침수로 확인 안 됨</small></div><div class="track"><i style="width:1%" tabindex="0" data-tip="대구 북구: 1곳 (추가 검증 대상)"></i><span>1</span></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>④ 산사태 정답과 비교</h2>
+    <p class="note">산사태는 0이 서울 25곳 있고, 침수는 0이 한 곳도 없어.</p>
+    <div class="row"><div class="name">산사태 (LS)</div>
+      <div class="seg" role="img" aria-label="산사태: 1 94곳, 0 25곳, NA 110곳">
+        <div style="flex:94;background:var(--one)" tabindex="0" data-tip="산사태 있음(1): 94곳. 근거: 산림청 과거산사태 API">94</div>
+        <div style="flex:25;background:var(--zero)" tabindex="0" data-tip="산사태 없음(0): 25곳. 서울, '없음'을 적은 문서 2건">25</div>
+        <div style="flex:110;background:var(--na);color:var(--na-ink)" tabindex="0" data-tip="모름(NA): 110곳">110</div>
+      </div></div>
+    <div class="row"><div class="name">침수 (FL)</div>
+      <div class="seg" role="img" aria-label="침수: 1 139곳, 0 0곳, NA 90곳">
+        <div style="flex:139;background:var(--one)" tabindex="0" data-tip="침수 있음(1): 139곳. 근거: 피해표, 침수흔적도, 기사">139</div>
+        <div style="flex:90;background:var(--na);color:var(--na-ink)" tabindex="0" data-tip="모름(NA): 90곳. 침수 없음(0)은 0곳">90</div>
+      </div></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--one)"></span>있었음 (1)</span>
+      <span><span class="sw" style="background:var(--zero)"></span>없었음 (0)</span>
+      <span><span class="sw" style="background:var(--na)"></span>모름 (NA)</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>⑤ 약점</h2>
+    <ul class="weak">
+      <li><b>0이 0곳</b>이라 모델이 침수를 맞혔는지 채점할 수 없어.</li>
+      <li><b>피해표는 모델 입력과 같은 신고</b>에서 나와서, 모델이 정답을 일부 미리 보는 셈이야.</li>
+      <li><b>따로 조사한 자료는 침수흔적도뿐</b>이라 독립된 근거는 65곳이야.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>표로 보기</summary>
+      <table>
+        <thead><tr><th>구분</th><th>항목</th><th class="n">곳 수</th></tr></thead>
+        <tbody>
+          <tr><td>침수 라벨</td><td>있었음 (1)</td><td class="n">139</td></tr>
+          <tr><td>침수 라벨</td><td>없었음 (0)</td><td class="n">0</td></tr>
+          <tr><td>침수 라벨</td><td>모름 (NA)</td><td class="n">90</td></tr>
+          <tr><td>1의 근거</td><td>피해표 + 침수흔적도</td><td class="n">65</td></tr>
+          <tr><td>1의 근거</td><td>피해표만 (주택 침수)</td><td class="n">64</td></tr>
+          <tr><td>1의 근거</td><td>신문 기사만</td><td class="n">10</td></tr>
+          <tr><td>NA의 이유</td><td>침수 기록이 없음</td><td class="n">78</td></tr>
+          <tr><td>NA의 이유</td><td>강 안쪽 둔치만 잠김</td><td class="n">8</td></tr>
+          <tr><td>NA의 이유</td><td>"침수 없음" 자료는 있으나 범위 불명·원문 미확인</td><td class="n">3</td></tr>
+          <tr><td>NA의 이유</td><td>대구 북구 (추가 검증 대상)</td><td class="n">1</td></tr>
+          <tr><td>산사태 라벨</td><td>있었음 (1) / 없었음 (0) / 모름 (NA)</td><td class="n">94 / 25 / 110</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+(function(){
+  var tip=document.getElementById('tip');
+  function show(el,x,y){tip.textContent=el.getAttribute('data-tip');tip.style.opacity=1;
+    var w=tip.offsetWidth,h=tip.offsetHeight;
+    tip.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x+12))+'px';
+    tip.style.top=Math.max(8,y-h-10)+'px';}
+  function hide(){tip.style.opacity=0;}
+  document.querySelectorAll('[data-tip]').forEach(function(el){
+    el.addEventListener('mousemove',function(e){show(el,e.clientX,e.clientY);});
+    el.addEventListener('mouseleave',hide);
+    el.addEventListener('focus',function(){var r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top);});
+    el.addEventListener('blur',hide);
+  });
+})();
+</script>
+</body>
+</html>
