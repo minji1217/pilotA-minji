@@ -1,8 +1,10 @@
-"""[사용자 PC·Colab 전용] 산림청 과거산사태 정보(공공데이터포털 15074816)에서
+"""[사용자 PC 전용] 산림청 과거산사태 정보(공공데이터포털 15074816)에서
 2020 장마(2020-07-28 ~ 08-11) 산사태 기록을 받아 시군구별 건수·면적으로 정리한다.
 
 ※ 클라우드 세션에서는 돌리지 않는다 (apis.data.go.kr 가 막혀 있고, 우회하지 않기로 함).
+※ Colab 에서도 돌리지 않는다 (예전에 오류 화면에 키가 찍힌 적이 있음). Windows cmd 에서 돌린다.
 ※ 인증키는 getpass 로만 받는다. 화면·파일·오류 메시지 어디에도 남기지 않는다.
+※ 표준 라이브러리만 쓴다 (따로 설치할 것 없음).
 
 API (data.go.kr 15074816 상세 페이지 원문, 2026-12-09 확인)
   요청주소  https://apis.data.go.kr/1400000/pastLndslInfoService/pastLndslInfoList
@@ -11,10 +13,11 @@ API (data.go.kr 15074816 상세 페이지 원문, 2026-12-09 확인)
             lndslDsstrYr lndslDsstrNm(예 "10.02~10.03") ctprvNm sgngNm epmnNm lndslDmgArea
   날짜 칸이 없어서 재해명(lndslDsstrNm)의 기간으로 사건을 고른다.
 
-쓰는 법
-  Colab:  셀에  !python pc_get_past_landslide_2020.py   (키를 물으면 붙여 넣기, 화면에 안 보임)
-  PC:     python pc_get_past_landslide_2020.py
-  점검:   python pc_get_past_landslide_2020.py --selftest   (인터넷·키 없이 가짜 자료로 정리 부분만 확인)
+쓰는 법 (Windows cmd, 이 파일이 있는 폴더에서)
+  python pc_get_past_landslide_2020.py
+      → "인증키" 를 물으면 붙여 넣고(마우스 오른쪽 클릭) Enter. 글자가 화면에 안 보이는 게 정상.
+  python pc_get_past_landslide_2020.py --selftest
+      → 인터넷·키 없이 가짜 자료로 정리 부분만 확인.
 
 만드는 파일 (같은 폴더, 키는 들어가지 않음)
   past_lndsl_2020_raw.csv        2020년 전체 줄 그대로
@@ -172,6 +175,9 @@ def selftest():
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):      # cmd(cp949)에서 못 찍는 글자가 있어도 멈추지 않게
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(errors='replace')
     if '--selftest' in sys.argv:
         return selftest()
     key = getpass.getpass('공공데이터포털 인증키 (붙여 넣고 Enter, 화면에 안 보임): ').strip()
