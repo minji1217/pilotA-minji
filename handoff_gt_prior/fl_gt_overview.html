@@ -70,6 +70,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 details summary{cursor:pointer;color:var(--ink2);font-size:13px}
 ul.weak{margin:0;padding-left:18px}
 ul.weak li{margin:4px 0}
+dl.def{display:grid;grid-template-columns:120px 1fr;gap:8px 14px;margin:0;font-size:14px}
+dl.def dt{color:var(--ink2)}
+dl.def dd{margin:0}
+.cite{color:var(--ink2);font-size:12.5px;margin-top:12px}
+@media (max-width:560px){dl.def{grid-template-columns:1fr;gap:2px}dl.def dd{margin-bottom:8px}}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:6px;font-size:12.5px;max-width:280px;opacity:0;transition:opacity .08s;z-index:10}
 @media (max-width:560px){
   .tiles{grid-template-columns:1fr}
@@ -102,6 +107,22 @@ ul.weak li{margin:4px 0}
       <div class="arrow" aria-hidden="true">→</div>
       <div class="rule"><div class="big">하나라도 해당 → 1</div>흔적도 65곳은 모두 피해표 129곳 안에 있음.<br>129 + 기사 10 = <b>139곳</b></div>
     </div>
+  </section>
+
+
+  <section class="card">
+    <h2>참고 · 침수흔적도란?</h2>
+    <p class="note">정부가 실제로 물에 잠겼던 자리를 기록해 둔 지도 자료임.</p>
+    <dl class="def">
+      <dt>법적 정의</dt><dd>"풍수해로 인한 침수 기록을 표시한 도면" (자연재해대책법 제2조 9호)</dd>
+      <dt>누가 만드나</dt><dd>지방자치단체. 침수 피해가 나면 침수·범람 흔적을 조사해 작성·보존해야 함 (같은 법 제21조 2항)</dd>
+      <dt>한 줄의 뜻</dt><dd>물에 잠긴 자리 한 곳 (논 한 구역, 마을 한 구역 등). 한 시군구에 여러 줄이 있음</dd>
+      <dt>담긴 내용</dt><dd>잠긴 넓이, 물 깊이, 침수 시작·끝 날짜, 재해 이름, 원인 설명, 시도·시군구 코드</dd>
+      <dt>원인 설명 예</dt><dd>"집중호우에 의한 하천 범람", "우수량의 급증으로인한 배수불량 내수침수"</dd>
+      <dt>이번에 쓴 것</dt><dd>전체 38,003건 중 2020.7.28~8.11에 침수가 시작된 5,950건 → 시군구로 묶으면 65곳</dd>
+      <dt>한계</dt><dd>지자체마다 기록하는 정도가 다름 (예: 대전 중구는 집 141동이 잠겼는데 기록 1건). 기록이 없다고 침수가 없었다는 뜻은 아님</dd>
+    </dl>
+    <p class="cite">자료: 재난안전데이터공유플랫폼 침수흔적도 (DSSP-IF-00117) · 법령: 국가법령정보센터 「자연재해대책법」</p>
   </section>
 
   <section class="card">
