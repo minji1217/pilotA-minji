@@ -73,7 +73,7 @@ lines = ['2020 장마 (KST 07-28 00시 ~ 08-12 00시): IMERG V07 Final 30분 강
 def cmp(a, b, label):
     x = d[[a, b]].dropna()
     r = x[a] / x[b].where(x[b] > 0)
-    lines.append(f'{label}: n={len(x)} | 순위상관(Spearman) {x[a].corr(x[b], method="spearman"):.2f} | '
+    lines.append(f'{label}: n={len(x)} | 순위상관(Spearman) {x[a].rank().corr(x[b].rank()):.2f} | '
                  f'선형상관(Pearson) {x[a].corr(x[b]):.2f} | IMERG÷관측 중앙값 {r.median():.2f} '
                  f'(25% {r.quantile(.25):.2f}, 75% {r.quantile(.75):.2f}) | 관측 중앙값 {x[b].median():.1f}, IMERG 중앙값 {x[a].median():.1f}')
 cmp('imerg_total', 'rain_total', '15일 합계 (229곳 관측 있음)')
