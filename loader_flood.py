@@ -14,14 +14,17 @@ PilotABatch / EvalGroundTruthBatch를 만든다.
 
     PilotABatch 필드     지진                     풍수해
     ------------------  -----------------------  ---------------------------------
-    y[:, 0]             사망                     사망 + 실종
-    y[:, 1]             중상                     부상
-    y[:, 2]             경상                     이재민 (명)
-    y[:, 3]             전파                     전파
-    y[:, 4]             반파                     반파
-    y[:, 5]             일부파손                 침수
-    E[:, 0:3]           population               population
-    E[:, 3:6]           households_general       households_general (설정으로 바꿀 수 있음)
+    y[:, 0]             사망                     사망
+    y[:, 1]             중상                     실종
+    y[:, 2]             경상                     부상 (한국 피해표는 중상·경상을 나누지 않음)
+    y[:, 3]             전파                     이재민 (명)
+    y[:, 4]             반파                     전파
+    y[:, 5]             일부파손                 반파
+    E[:, 0:4]           population (0:3)         population  (사람 수 4칸)
+    E[:, 4:6]           households_general (3:6) households_general (집 수 2칸, 설정으로 바꿀 수 있음)
+
+    주택 침수(동)는 FL을 거의 그대로 알려 주는 숫자라 피해 칸에 넣지 않고 FL 정답 쪽에 쓴다
+    (지진도 피해 6칸과 정답이 따로였다). 일부파손 자리의 한국 칸 "소파"는 2020 장마에서 전국 0이라 못 쓴다.
     pgv                 PGV                      강우량 (기간 합계 또는 하루 최대)
     pi_ls               LS_prior(평균)           LS_prior
     pi_lq               LQ_prior(평균)           FL_prior  ← 두 번째 상태 자리에 침수(FL)를 넣는다
@@ -77,27 +80,27 @@ FLOOD_EVENTS: tuple[str, ...] = (
 )
 
 # 피해 6채널. y / E / obs_mask의 두 번째 차원이 이 순서다.
-# 값은 통계 엑셀에서 더할 컬럼들이다. (사망·실종만 두 컬럼의 합)
+# 주택 침수(침수 칸)는 FL 정답에 쓰므로 모델 입력에서 뺐다.
 FLOOD_CHANNELS: tuple[str, ...] = (
-    "dead_missing",
+    "dead",
+    "missing",
     "injured",
     "displaced",
     "full_collapse",
     "half_collapse",
-    "flooded",
 )
 
 FLOOD_DAMAGE_COLUMNS: dict[str, tuple[str, ...]] = {
-    "dead_missing": ("사망", "실종"),
+    "dead": ("사망",),
+    "missing": ("실종",),
     "injured": ("부상",),
     "displaced": ("이재민",),
     "full_collapse": ("전파",),
     "half_collapse": ("반파",),
-    "flooded": ("침수",),
 }
 
 # 사람 수를 세는 채널과 집 수를 세는 채널
-PERSON_CHANNELS: frozenset[str] = frozenset({"dead_missing", "injured", "displaced"})
+PERSON_CHANNELS: frozenset[str] = frozenset({"dead", "missing", "injured", "displaced"})
 
 CODE_COLUMN: str = "시군구코드"
 CODE_WIDTH: int = 5
@@ -154,7 +157,7 @@ class FloodConfig:
         "rain_total(mm)" = 이벤트 기간 합계, "rain_dmax(mm)" = 하루 최대.
 
     housing_exposure_column
-        전파·반파·침수 채널의 노출량 컬럼.
+        전파·반파 채널의 노출량 컬럼.
         "households_general" = 이벤트가 난 달의 세대 수 (지진 때와 같은 칸),
         "housing_units_2023" = 2023년 말 주택 수.
 
@@ -169,8 +172,8 @@ class FloodConfig:
 
     mask_channels
         모델이 보지 않게 가릴 피해 채널 이름들. 가린 채널은 모든 행에서 obs_mask=False가 된다.
-        예: ("flooded",) = 주택 침수 채널을 가린다.
-        주택 침수는 FL(침수)을 거의 직접 알려 주는 칸이라, 넣은 결과와 가린 결과를 비교하려고 둔 선택지다.
+        예: ("displaced",) = 이재민 채널을 가린다.
+        이재민은 주택 침수와 순위 상관 0.84(2020 장마)라 FL을 꽤 알려 주는 칸이어서, 가린 결과와 비교하려고 둔 선택지다.
         주의: 채널 하나를 전부 가리면 regression.py의 initialize_from_batch()가
         "Exposure 합은 모든 채널에서 0보다 커야 합니다"로 멈춘다. 학습까지 하려면 그쪽 확인이 필요하다.
 
@@ -332,7 +335,7 @@ def _prepare_stats_sheet(path: str | Path, event: str, config: FloodConfig) -> p
         total = pd.Series(0.0, index=df.index)
         observed = pd.Series(True, index=df.index)
 
-        # 사망·실종처럼 두 컬럼을 더하는 채널은 둘 다 있어야 관측된 것으로 본다.
+        # 여러 컬럼을 더하는 채널이 생기면 모든 컬럼이 있어야 관측된 것으로 본다.
         for column in FLOOD_DAMAGE_COLUMNS[channel]:
             values, column_observed = _parse_count(df[column], sheet_name=event, column_name=column)
             total = total + values
@@ -815,7 +818,7 @@ if __name__ == "__main__":
     parser.add_argument("--fl-na-as-zero", action="store_true",
                         help="침수 정답의 NA를 0(안 잠김)으로 본다")
     parser.add_argument("--mask-channel", action="append", default=[], choices=FLOOD_CHANNELS,
-                        help="모델이 보지 않게 가릴 피해 채널. 여러 번 쓸 수 있다. 예: --mask-channel flooded")
+                        help="모델이 보지 않게 가릴 피해 채널. 여러 번 쓸 수 있다. 예: --mask-channel displaced")
     parser.add_argument("--no-report-as-missing", action="store_true",
                         help="피해 엑셀에 줄이 없어 0으로 채운 시군구를 0이 아니라 모름으로 본다")
     args = parser.parse_args()

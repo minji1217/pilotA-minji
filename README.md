@@ -4,6 +4,7 @@
 > 풍수해 loader(`loader_flood.py`)와 점검 스크립트(`check_loader_flood.py`)만 더한 브랜치입니다. 모델 코드는 바꾸지 않았습니다.
 > loader는 z_wood(단독주택 비율), z_mtn(산지 비율), log_k_ls(LHASA 30″ 칸), log_k_lq(=0), log_cov_ls(=0), LS/FL 라벨을 채워
 > `fixed-cov-mtn` + LQ b만 학습하는 최종 설정에 그대로 넣을 수 있게 맞췄습니다. LS_prior / FL_prior 칸이 아직 비어 있어 결과 해석용은 아닙니다.
+> 피해 6칸은 사망 / 실종 / 부상 / 이재민 (인구로 나눔) / 전파 / 반파 (세대 수로 나눔)입니다. 주택 침수(동)는 FL을 거의 그대로 알려 주는 숫자라 피해 칸에서 빼고 FL 정답(집 침수 > 0 → 1)에 씁니다.
 
 # Pilot A — Disaster Latent-State Probabilistic Model
 
