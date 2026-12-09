@@ -99,9 +99,13 @@ for r in range(4, ws.max_row + 1):
     d = dmg.get(code)
     row = (f'피해표({TABLE})에 줄 있음: 주택 침수 {d["house"]:g}동, 농경지 {d["farm"]:g}ha, 농작물 {d["crop"]:g}ha, 총피해액 {d["total"]:,.0f}천원'
            if d else f'피해표({TABLE})에 이 시군구 줄 없음')
-    old = re.sub(r'^\[NA 이유\].*?\[세부 기록\] ', '', get(r, 'location_note') or '', flags=re.S)
+    old = get(r, 'location_note') or ''
+    while old.startswith('[NA 이유]'):               # 이 스크립트가 전에 쓴 글이면 [세부 기록] 뒤만 남김 (다시 돌려도 안 쌓이게)
+        old = old.split('[세부 기록] ', 1)[1] if '[세부 기록] ' in old else ''
     old = old.replace('음성 후보 100곳(침수흔적도 기록 없음 + 이 기간 주택 침수 0동). 2026-12-09 문헌 조사에서 "침수 없음" 근거를 못 찾음 → NA.', '').strip()
     rev = get(r, 'fl_review_note') or ''; rsrc = get(r, 'fl_review_sources') or ''
+    while rev and old.startswith(rev):               # 전에 붙인 검토 메모가 앞에 남아 있으면 떼어 냄
+        old = old[len(rev):].lstrip(' /')
     if code in FW:
         put(r, 'source', 'NA (하천구역·둔치 쪽 침수만 확인됐거나 잠긴 위치가 불명: 둔치 규칙 결정 대기) / 확인한 자료: ' + rsrc)
         note = (f'[NA 이유] 찾은 침수 기록이 하천 둔치·산책로·하천구역 안 도로이거나 위치가 원문으로 확정되지 않음. '
