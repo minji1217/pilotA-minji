@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>풍수해 작업 전체 정리</title>
+<meta name="claude:search" content="지진 피해 모델을 한국 풍수해(산사태·침수)로 넓히는 연구의 진행 상황을 처음 보는 사람도 따라올 수 있게 한 장에 정리한 문서. 산사태·토석류·하천범람·내수침수 개념 그림, 모델에 들어가는 재료 일곱 칸, 지진 파일과 같은 틀로 만든 데이터 표의 실제 예시, 칸마다 쓴 자료의 출처와 숫자, prior를 숫자로 만드는 방법, 남은 할 일과 질문을 순서대로 담았다. 연구 노트, 진행 보고서 형태.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a patient lab notebook for a newcomer, calm, exact, warm
+   IDEA an illustrated field guide to one storm: what happened, what the model needs, what the data look like, where each number came from
+   PICTURE one rain-soaked district (mountain slide, debris flow, river overflow, city street flooding) that the page keeps returning to
+   COLOUR white, ink, earth brown for landslide (LS), ultramarine for flood (FL), quiet greys
+   TYPE Noto Serif KR titles + Noto Sans KR text
+   LAYOUT hero scene full width under the title; numbered chapters, text beside its figure; phone stacks title, picture, text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#16130f,#e8e9f0);--mute:light-dark(#5d626d,#a3a8b5);--line:light-dark(#e3e5ea,#282b39);--wash:light-dark(#f4f5f9,#161925);--ls:light-dark(#9c4417,#eea271);--ls2:light-dark(#f6e4d8,#3e2618);--fl:light-dark(#1d3fd8,#8fa2ff);--fl2:light-dark(#e0e6ff,#1f2a5e);--wait:light-dark(#8a6000,#f0c35a);--wait2:light-dark(#fff1cc,#3a2f10);--ground:light-dark(#c9b28a,#6e5c40);--hill:light-dark(#8faa78,#3f5a38);--sky:light-dark(#e9f0f7,#1a2233);--water:light-dark(#6fb2e3,#2f6fa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(30px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.alt{background:var(--wash)}
+.in{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif KR",Georgia,serif;letter-spacing:-.02em;line-height:1.22;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin:4px 0 14px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.ch{font-family:"Noto Serif KR",serif;font-weight:700;color:var(--mute);font-size:15px}
+.lead{font-size:18px;max-width:64ch;margin-top:12px}
+.mute{color:var(--mute)}.small{font-size:14px}
+code{font-size:14px;overflow-wrap:anywhere}
+a{color:var(--fl)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.nav .in{display:flex;gap:6px 18px;overflow-x:auto;white-space:nowrap;font-size:15px}
+.nav a{text-decoration:none;color:var(--ink);flex:none}
+.nav a:hover{color:var(--fl)}
+@media(max-width:900px){.nav{position:static}}
+.c{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;white-space:nowrap;border:1.5px solid currentColor;line-height:1.55;vertical-align:1px}
+.c-y{color:var(--ink)}.c-i{color:light-dark(#0b766f,#5fd3cb)}.c-e{color:light-dark(#6d5a24,#d8c27e)}
+.c-lsp{color:var(--ls)}.c-lsg{background:var(--ls);border-color:var(--ls);color:var(--bg)}
+.c-flp{color:var(--fl)}.c-flg{background:var(--fl);border-color:var(--fl);color:var(--bg)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:1px 8px;white-space:nowrap}
+.ok{background:var(--fl2);color:var(--fl)}.half{background:var(--wait2);color:var(--wait)}.no{background:var(--ls2);color:var(--ls)}
+.answer{margin-top:18px;padding:14px 18px;border-radius:10px;background:var(--fl2);max-width:70ch}
+.answer b{color:var(--fl)}
+.hero{position:relative;margin-top:22px;border-radius:14px;overflow:hidden;background:var(--sky);width:100%;aspect-ratio:1200/430}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.pins{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:8px 18px;margin-top:12px;font-size:15px}
+.pins span b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font-size:13px;margin-right:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3.5vw,44px);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1.3fr) 34px minmax(0,1fr);align-items:stretch;margin:16px 0}
+.flow .box b{display:block;font-size:16px}
+.flow .box span{font-size:14px;color:var(--mute)}
+.ar{display:grid;place-items:center;color:var(--mute);font-size:22px}
+.st{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.st i{font-style:normal;flex:1;text-align:center;border-radius:999px;padding:6px 8px;font-weight:700;font-size:14px;white-space:nowrap}
+.ls{background:var(--ls2);color:var(--ls)}.fl{background:var(--fl2);color:var(--fl)}
+@media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}.ar{transform:rotate(90deg);height:30px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.card.L{border-top:4px solid var(--ls)}.card.F{border-top:4px solid var(--fl)}
+.card h3{font-size:18px;margin:0}
+.card .en{font-size:13px;color:var(--mute);margin-top:-6px}
+.card p{font-size:15px;margin:0}
+.card svg{width:100%;height:auto;border-radius:8px;background:var(--sky);display:block}
+.chain{font-size:14px;font-weight:700;background:var(--wash);border-radius:8px;padding:8px 10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.state{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.state .code{font-family:"Noto Serif KR",serif;font-size:30px;font-weight:700;line-height:1}
+.state .code .a{color:var(--ls)}.state .code .b{color:var(--fl)}
+.state p{font-size:14px;margin:6px 0 0}
+.mx{display:grid;grid-template-columns:7.5em minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mx .h{font-weight:700;font-size:15px;align-self:end;padding:0 4px}
+.mx .r{font-weight:700;display:flex;align-items:center;font-size:16px}
+.mx .cell{border-radius:12px;padding:14px 16px;font-size:15px}
+.mx .cell b{display:block;font-size:16px;margin-bottom:4px}
+.mx .p.L{border:2px dashed var(--ls);background:var(--bg)}.mx .g.L{background:var(--ls2)}
+.mx .p.F{border:2px dashed var(--fl);background:var(--bg)}.mx .g.F{background:var(--fl2)}
+@media(max-width:640px){.mx{grid-template-columns:minmax(0,1fr)}.mx .h{display:none}.mx .r{margin-top:10px}}
+.analogy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:16px 0}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:14px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);font-size:15px}
+.slot p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.slot .s{margin-top:8px}
+.secthead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
+.kv{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:6px 12px;margin:12px 0;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+@media(max-width:520px){.kv{grid-template-columns:minmax(0,1fr)}.kv dt{margin-top:6px}}
+.sub{padding-top:30px;margin-top:30px;border-top:1px solid var(--line)}
+.fig{background:var(--wash);border-radius:12px;padding:16px 18px}
+.alt .fig{background:var(--bg);border:1px solid var(--line)}
+.fig h4{margin:0 0 12px;font-size:15px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:7.8em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:18px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--fl);border-radius:0 3px 3px 0}
+.bar .tr i.L{background:var(--ls)}.bar .tr i.G{background:var(--mute)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:520px){.bar{grid-template-columns:6.2em minmax(0,1fr) 5.6em;font-size:13px}}
+.plot{position:relative;min-height:290px}
+.plot>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Noto Sans KR",sans-serif;fill:var(--mute)}
+.lab text{paint-order:stroke;stroke:var(--wash);stroke-width:4px}
+.alt .lab text{stroke:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.note{border-left:3px solid var(--fl);padding:6px 0 6px 14px;margin:14px 0;font-size:15px;max-width:70ch}
+.note.L{border-color:var(--ls)}.note.W{border-color:var(--wait)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dt{font-size:14px;background:var(--bg);border-radius:10px}
+.dt th{white-space:nowrap;color:var(--ink);background:var(--wash);border-bottom:0}
+.dt tr.jp td{font-size:12.5px;color:var(--mute);background:var(--wash);padding-top:2px;white-space:nowrap}
+.dt tr.jp td:first-child{font-weight:700}
+.dt td{white-space:nowrap}
+.dt td.na{color:var(--mute)}
+.dt td.hl{background:var(--wait2)}
+.dt .grp th{font-size:12.5px;text-align:center;border-bottom:2px solid var(--bg)}
+.dt .gY{background:light-dark(#ececec,#23252f)}.dt .gE{background:light-dark(#f3ecd9,#2c271a)}.dt .gL{background:var(--ls2)}.dt .gF{background:var(--fl2)}.dt .gI{background:light-dark(#dcf2ef,#15302d)}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 6px}
+@media(max-width:820px){.files{grid-template-columns:minmax(0,1fr)}}
+.file{border-radius:12px;padding:14px 16px;background:var(--bg);border:1px solid var(--line);position:relative}
+.file b{display:block}
+.file .jp{font-size:13px;color:var(--mute)}
+.file .arrow{font-size:13px;color:var(--mute);margin:6px 0}
+.file .kr{font-weight:700}
+.eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:14px 0}
+.eq .t{border-radius:10px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);text-align:center}
+.eq .t .big{font-family:"Noto Serif KR",serif;font-size:28px;font-weight:700;line-height:1.1;display:block}
+.eq .t span{font-size:13px;color:var(--mute)}
+.meter{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.meter .tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.meter .tr i{display:block;height:100%;background:var(--ls)}
+.meter .v{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.meter{grid-template-columns:7em minmax(0,1fr) 3.4em;font-size:13px}}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.pipe .p{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+.pipe .p b{display:block;font-size:15px}
+.pipe .x{color:var(--mute);font-size:20px}
+.pipe .q{border:2px dashed var(--wait);color:var(--wait);font-weight:700}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.who ol{margin:8px 0 0;padding-left:1.3em}.who li{margin-bottom:8px;font-size:15px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.q h3{font-size:17px}
+.q p{font-size:15px;margin:0 0 6px}
+.q .why{font-size:14px;color:var(--mute)}
+dl.glo{display:grid;grid-template-columns:10em minmax(0,1fr);gap:8px 18px;margin:0;font-size:15px}
+dl.glo dt{font-weight:700}dl.glo dd{margin:0}
+@media(max-width:600px){dl.glo{grid-template-columns:minmax(0,1fr)}dl.glo dd{margin-bottom:8px}table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none;max-width:42%}}
+@media(prefers-reduced-motion:no-preference){.rain line{animation:fall 1.4s linear infinite}@keyframes fall{from{transform:translateY(-16px)}to{transform:translateY(16px)}}}
+.scope{border:2px solid var(--c);background:var(--c2);border-radius:12px;padding:10px 12px;margin:8px 0}
+.scope.L{--c:var(--ls);--c2:var(--ls2)}.scope.F{--c:var(--fl);--c2:var(--fl2)}
+.scope .t{font-weight:700;color:var(--c);font-size:15px}
+.scope .cc{border:2px dashed var(--ink);background:var(--bg);border-radius:10px;padding:8px 10px;margin:8px 0 4px;font-size:14px}
+.scope .cc b{display:block}
+.scope .gap{font-size:13px;color:var(--mute);margin:4px 2px 0}
+.scope .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.scope .tile{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
+.scope .tile.cc{border:2px dashed var(--ink);margin:0}
+.outs{display:grid;gap:6px;margin-top:6px}
+.outs div{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;background:var(--wash)}
+.quote{border-left:3px solid var(--c,var(--line));padding:6px 10px;margin:8px 0;background:var(--wash);font-size:14px}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;margin:8px 0}
+.verdict .y{color:var(--ink);font-weight:700}.verdict .n{color:var(--mute);font-weight:700}
+.sbar{display:flex;height:26px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0 2px}
+.sbar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:var(--ink);min-width:0}
+.sbar .one{background:var(--c);color:var(--bg)}.sbar .zero{background:var(--c2)}.sbar .na{background:repeating-linear-gradient(45deg,var(--wash) 0 6px,var(--line) 6px 8px)}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}
+.steps4 div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;background:var(--wash)}
+@media(max-width:700px){.steps4{grid-template-columns:1fr 1fr}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:28px"><div class="in">
+<h1>풍수해 작업, 처음부터 끝까지 한 장으로</h1>
+<p class="lead">지진 피해 모델(C2Z)을 한국의 큰비 피해에 쓸 수 있게 넓히는 연구야. 모델은 그대로 두고 <b>재료만 한국 풍수해 자료로 바꿔 넣는 중</b>이고, 재료 7칸 중 5칸은 채웠어.</p>
+<div class="answer"><b>지금까지 한 건 전부 사건 하나에 대한 거야.</b> 2020년 7월 28일 ~ 8월 11일 장마 집중호우. 이 사건 하나로 재료를 끝까지 모아 보고 코드가 돌아가는지 확인하는 시험판(파일럿)이야. 다른 사건은 같은 방법으로 나중에 늘리면 돼.</div>
+<div class="hero" aria-label="큰비가 온 시군구 하나에서 일어나는 네 가지 피해 그림"><svg id="hero" viewBox="0 0 1200 430" preserveAspectRatio="xMidYMid slice"></svg></div>
+<div class="pins">
+<span><b style="background:var(--ls)">1</b>산사태: 산비탈 흙이 무너짐 (LS)</span>
+<span><b style="background:var(--ls)">2</b>토석류: 흙·돌이 물과 섞여 계곡으로 쏟아짐 (LS)</span>
+<span><b style="background:var(--fl)">3</b>하천범람: 강물이 둑을 넘음 (FL)</span>
+<span><b style="background:var(--fl)">4</b>내수침수: 빗물이 못 빠져 길이 잠김 (FL)</span>
+</div>
+</div></header>
+
+<nav class="nav" aria-label="목차"><div class="in">
+<a href="#c1">1 무슨 연구</a><a href="#c2">2 숨은 원인 2개</a><a href="#c3">3 재료 7칸</a><a href="#c4">4 왜 2020 장마</a><a href="#c5">5 데이터 모양</a><a href="#c6">6 칸별 출처</a><a href="#c7">7 prior 만드는 법</a><a href="#c8">8 남은 일과 질문</a><a href="#c9">9 용어</a>
+</div></nav>
+
+<section class="band" id="c1"><div class="in">
+<span class="ch">1장</span>
+<h2>피해 숫자를 보고, 숨은 원인을 거꾸로 알아맞히는 모델이야</h2>
+<div class="two"><div>
+<p>큰비가 오면 정부는 시군구마다 "사람 몇 명, 집 몇 채가 피해를 봤다"는 숫자만 집계해. <b>그 피해가 산사태 때문인지, 침수 때문인지는 안 적혀 있어.</b></p>
+<p>C2Z는 그 숫자를 보고 원인을 추정해. 병원에서 기침과 열(증상)을 보고 감기인지 독감인지(원인)를 짐작하는 것과 같아. 눈에 직접 안 보이는 원인이라서 <b>숨은 원인(잠재 상태)</b>이라고 불러.</p>
+<p>원래는 일본 지진 8개로 만든 모델이야. 지진에서는 숨은 원인이 산사태(LS)와 액상화(LQ)였어. 액상화는 비로는 안 생기니까, 풍수해에서는 그 자리에 <b>침수(FL)</b>를 넣어.</p>
+</div><div>
+<div class="flow" aria-label="지진과 풍수해 모델 비교">
+<div class="box"><b>세기</b><span>지진: 흔들림(PGV)<br>풍수해: 비의 양</span></div><div class="ar">→</div>
+<div class="box" style="background:var(--wash)"><b>숨은 원인 2개</b><span>모델이 추정하는 것</span><div class="st"><i class="ls">LS 산사태</i><i class="fl">FL 침수</i></div><span class="small">지진에서는 FL 자리에 LQ(액상화)</span></div><div class="ar">→</div>
+<div class="box"><b>피해 숫자</b><span>사망, 실종, 부상, 이재민, 집 전파·반파</span></div>
+</div>
+<p class="small mute">모델 뼈대(세기 → 숨은 원인 → 피해)는 그대로야. 바뀌는 건 세기(흔들림 → 비), 두 번째 원인(LQ → FL), 그리고 그 안에 넣는 한국 자료야. 목표는 2027년 2월까지 돌려 보는 거야.</p>
+</div></div>
+</div></section>
+
+<section class="band alt" id="c2"><div class="in">
+<span class="ch">2장</span>
+<h2>숨은 원인은 산사태(LS)와 침수(FL), 각각 두 종류를 묶은 거야</h2>
+<p>큰비가 오면 피해를 키우는 현상이 크게 네 가지야. 갈색 두 개는 <b>LS(산사태 계열)</b>로, 파란색 두 개는 <b>FL(침수 계열)</b>로 묶어. 시군구 피해 숫자만으로는 같은 계열 안의 두 종류를 구분하기 어려워서 하나로 묶었어.</p>
+<div class="cards" id="cards"></div>
+
+<div class="sub">
+<h3>그래서 시군구 하나는 이 네 경우 중 하나야</h3>
+<p>앞자리가 LS, 뒷자리가 FL이야. 1은 "났음", 0은 "안 났음". 모델은 시군구마다 이 네 경우 각각의 확률을 계산해. 지진 모델의 00/10/01/11 구조를 그대로 써.</p>
+<div class="grid4">
+<div class="state"><div class="code"><span class="a">0</span><span class="b">0</span></div><h3>둘 다 없음</h3><p>비는 왔지만 큰 2차 피해는 없던 곳</p></div>
+<div class="state"><div class="code"><span class="a">1</span><span class="b">0</span></div><h3>산사태만</h3><p>산이 많은 군에서 비탈 붕괴·토석류만 난 곳</p></div>
+<div class="state"><div class="code"><span class="a">0</span><span class="b">1</span></div><h3>침수만</h3><p>도시 저지대가 잠긴 곳 (예: 2022년 8월 서울 강남)</p></div>
+<div class="state"><div class="code"><span class="a">1</span><span class="b">1</span></div><h3>둘 다</h3><p>산사태와 강 범람이 함께 난 곳 (예: 2020년 구례)</p></div>
+</div>
+<p class="note small">모델이 둘을 가르는 단서는 "피해 모양"이야. 집이 부서지고(전파) 사람이 다치면 산사태 쪽, 집은 덜 부서졌는데 대피한 사람(이재민)이 많으면 침수 쪽이야. 이건 우리가 예상하는 모양이고, 실제 크기는 모델이 자료를 보고 배워.</p>
+</div>
+</div></section>
+
+<section class="band" id="c3"><div class="in">
+<span class="ch">3장</span>
+<h2>모델에 넣을 재료는 7칸이야. 모든 작업은 이 중 한 칸을 채우려는 거야</h2>
+<p>재료는 크게 셋이야. ① 모델이 설명할 <b>결과</b>(피해 숫자), ② 결과를 공정하게 비교하려는 <b>보정값</b>(세기, 노출), ③ 숨은 원인마다 하나씩 붙는 <b>예상(prior)과 정답(GT)</b>.</p>
+<div class="analogy">
+<div class="box"><h3>prior = 일기예보</h3><p class="small" style="margin:0">일이 터지기 <b>전에</b> "여기는 산사태가 날 만하다", "여기는 잠길 만하다"고 한 짐작이야. 시군구마다 0~1 숫자 하나. 모델은 이 짐작에서 출발해서 피해 숫자를 보고 고쳐. 아침 강수확률 60%를 보고 나갔다가 젖은 길을 보고 "비 왔구나" 90%로 고치는 것과 같아.</p></div>
+<div class="box"><h3>GT = 답안지</h3><p class="small" style="margin:0">일이 끝난 <b>뒤</b> 실제로 어디서 났는지 조사한 기록이야. 모델이 맞혔는지 채점할 때 써. 답안지는 문제지(피해 숫자)와 <b>다른 곳에서 만든 자료</b>여야 해. 피해 숫자로 정답을 만들면 답을 보고 문제를 낸 셈이야.</p></div>
+</div>
+<h3 style="margin-top:20px">숨은 원인이 2개라서, prior와 GT가 각각 2개씩 필요해</h3>
+<div class="mx" aria-label="LS와 FL의 prior와 GT 네 칸">
+<div></div><div class="h">prior (일어나기 전 짐작)</div><div class="h">GT (실제로 난 곳)</div>
+<div class="r" style="color:var(--ls)">LS 산사태</div>
+<div class="cell p L"><span class="c c-lsp">LS prior</span><b style="margin-top:6px">NASA 산사태 예측 (LHASA)</b>위성 강우로 매일 계산한 산사태 확률 지도<br><span class="tag ok" style="margin-top:6px">받음</span> <span class="tag half">눈금 보정 필요</span></div>
+<div class="cell g L"><span class="c c-lsg">LS GT</span><b style="margin-top:6px">공식 피해표의 "사방" 칸</b>산림 산사태 면적(ha). 1=86곳, 0=117곳<br><span class="tag ok" style="margin-top:6px">1차 반영</span></div>
+<div class="r" style="color:var(--fl)">FL 침수</div>
+<div class="cell p F"><span class="c c-flp">FL prior</span><b style="margin-top:6px">완성품 없음 → 재료 3개</b>홍수특보, 홍수위험지도, 하천 수위<br><span class="tag ok" style="margin-top:6px">재료 받음</span> <span class="tag half">합치는 법 미정</span></div>
+<div class="cell g F"><span class="c c-flg">FL GT</span><b style="margin-top:6px">피해표 집 침수 + 침수흔적도</b>집이 잠긴 129곳 = 1, 원인은 흔적도로<br><span class="tag ok" style="margin-top:6px">1 반영</span> <span class="tag half">0 없음</span></div>
+</div>
+<h3 style="margin-top:28px">7칸 전체와 지금 상태</h3>
+<div class="slots">
+<div class="slot"><span class="c c-y">피해 숫자</span><p>모델이 설명할 결과. 지진 때: 시정촌별 사망·부상·주택 피해.</p><div class="s"><span class="tag ok">다 모음</span></div></div>
+<div class="slot"><span class="c c-i">세기</span><p>재해가 얼마나 셌나 = 비의 양. 지진 때: 흔들림(PGV).</p><div class="s"><span class="tag ok">다 모음</span></div></div>
+<div class="slot"><span class="c c-e">노출</span><p>거기 사람과 집이 얼마나 있었나. 인구, 세대, 주택, 면적, 산지 비율.</p><div class="s"><span class="tag ok">다 모음</span></div></div>
+<div class="slot"><span class="c c-lsp">LS prior</span><p>산사태 짐작. 지진 때: USGS 산사태 확률 지도.</p><div class="s"><span class="tag ok">받음</span> <span class="tag half">보정 방법 미정</span></div></div>
+<div class="slot"><span class="c c-lsg">LS GT</span><p>실제 산사태 기록. 지진 때: 판독 지도의 1과 0.</p><div class="s"><span class="tag ok">1차 반영</span> <span class="tag half">인공 사면 제외</span></div></div>
+<div class="slot"><span class="c c-flp">FL prior</span><p>침수 짐작. 지진 때: USGS 액상화 확률 지도 자리.</p><div class="s"><span class="tag half">재료 3개, 합치는 법 미정</span></div></div>
+<div class="slot"><span class="c c-flg">FL GT</span><p>실제 침수 기록. 지진 때: 액상화 판독 기록.</p><div class="s"><span class="tag ok">다 모음</span></div></div>
+</div>
+<p class="note">지진과 가장 다른 점: 지진은 USGS라는 기관이 prior를 0~1 완성품으로 줬어. 풍수해에는 그런 완성품이 없어서, 받은 자료를 0~1 숫자로 만드는 단계가 하나 더 있어. 일이 많은 이유가 거의 다 이 prior 두 칸 때문이야 (7장).</p>
+</div></section>
+
+<section class="band alt" id="c4"><div class="in">
+<span class="ch">4장</span>
+<h2>사건은 2020년 장마 하나로 정했어. 정답(침수 기록)이 가장 많은 사건이라서야</h2>
+<div class="two"><div>
+<p><b>왜 하나만?</b> 사건마다 자료를 모으는 방법이 같아. 그래서 하나를 끝까지 채워서 모델이 돌아가는지 먼저 보고, 그다음에 같은 방법으로 늘리기로 했어 (12월 8일 결정).</p>
+<p><b>왜 이 사건?</b> 침수 정답(침수흔적도)이 5,950건, 66개 시군구로 가장 많아. 처음 시험한 2023년 7월 호우는 침수흔적도가 2022년 9월에서 끝나서 정답이 아예 없었어.</p>
+<p><b>왜 태풍은 나중에?</b> 태풍 피해에는 바람에 부서진 집이 섞여 있어. 모델에는 비의 양을 받는 칸만 있어서, 바람 피해가 산사태나 침수 탓으로 잘못 돌아가. 비가 원인의 대부분인 장마를 먼저 하는 게 안전해 (내 판단, 교수님께 여쭤볼 것).</p>
+<p><b>이름 없는 기간도 사건 하나로 봐도 돼?</b> 지진은 "구마모토 지진"처럼 이름이 있지만 이건 "15일 동안의 호우"야. 정부가 이 15일을 재난 한 건으로 묶어서 집계하고, 피해 숫자도 이 묶음으로만 나와.</p>
+</div><div>
+<div class="fig"><h4>2020년 장마 15일, 비가 두 번 크게 왔어</h4>
+<div class="plot" style="min-height:170px"><svg id="tl" role="img" aria-label="2020년 7월 28일부터 8월 11일까지 기간 그림"></svg></div>
+<p class="small mute" style="margin:8px 0 0">8월 초에는 경기·충청 등 중부, 8월 7~8일에는 섬진강이 있는 전남·전북 남부가 크게 잠겼어.</p></div>
+<div class="fig" style="margin-top:14px"><h4>전국 피해 합계 (2020년 장마)</h4>
+<div class="eq" style="margin:0">
+<div class="t"><span class="big">39</span><span>사망·실종 (명)</span></div>
+<div class="t"><span class="big">16,767</span><span>이재민 (명)</span></div>
+<div class="t"><span class="big">8,086</span><span>집 침수 (동)</span></div>
+<div class="t"><span class="big">423</span><span>집 전파·반파 (동)</span></div>
+</div></div>
+</div></div>
+<p class="note W"><b>시험판이라는 뜻:</b> 같은 사건으로 눈금을 맞추고 같은 사건으로 채점하면 점수가 잘 나와도 "다른 사건에도 통한다"는 증거가 아니야. 이번 결과는 자료 만들기와 코드가 제대로 도는지 확인하는 용도로만 쓸 거야.</p>
+</div></section>
+
+<section class="band" id="c5"><div class="in">
+<span class="ch">5장</span>
+<h2>모은 데이터는 지진 엑셀 3개와 똑같은 틀이야: 한 줄 = 시군구 하나</h2>
+<p>지진 때 연구실 엑셀은 3개였어. 이벤트마다 시트가 하나씩 있고, 한 줄이 일본 시정촌 하나야. 풍수해도 같은 모양의 엑셀 3개로 만들었어. 아래 표는 <b>2020년 장마 시트에서 실제 6줄만 뽑고 칸을 줄인 것</b>이야. 진짜 파일은 229줄이야.</p>
+
+<div class="files">
+<div class="file"><span class="jp">지진: 시정촌별_통계데이터</span><div class="arrow">↓ 같은 틀</div><b class="kr">풍수해_시군구별_통계데이터</b><div style="margin-top:8px"><span class="c c-y">피해 숫자</span> <span class="c c-e">노출</span></div></div>
+<div class="file"><span class="jp">지진: 시정촌별_USGS</span><div class="arrow">↓ 같은 틀</div><b class="kr">풍수해_시군구별_prior재료_강우</b><div style="margin-top:8px"><span class="c c-lsp">LS prior</span> <span class="c c-flp">FL prior</span> <span class="c c-i">세기</span></div></div>
+<div class="file"><span class="jp">지진: LS_LF_데이터자료</span><div class="arrow">↓ 같은 틀</div><b class="kr">풍수해_LS_FL_GT</b><div style="margin-top:8px"><span class="c c-lsg">LS GT</span> <span class="c c-flg">FL GT</span></div></div>
+</div>
+<p class="small mute">세 파일은 시군구 코드(예: 구례군 46730)로 서로 이어져. 각 표의 회색 줄은 "지진 파일에서 같은 자리에 있던 칸"이야.</p>
+
+<h3 style="margin-top:22px">① 통계데이터: 피해 숫자 + 노출</h3>
+<div class="scroll"><table class="dt">
+<thead><tr class="grp"><th></th><th colspan="6" class="gY">피해 6칸 (모델 입력, 사람 명·집 동)</th><th class="gF">정답 쪽</th><th colspan="3" class="gE">노출</th></tr>
+<tr><th>시군구</th><th class="n">사망</th><th class="n">실종</th><th class="n">부상</th><th class="n">이재민</th><th class="n">전파</th><th class="n">반파</th><th class="n">집 침수</th><th class="n">인구</th><th class="n">세대 수</th><th class="n">산지 비율</th></tr></thead>
+<tbody>
+<tr class="jp"><td>지진 때 칸</td><td class="n">사망</td><td class="n">중상</td><td class="n">경상</td><td class="n">전파</td><td class="n">반파</td><td class="n">일부파손</td><td class="n">(없음)</td><td class="n">population</td><td class="n">households</td><td class="n">mountain_ratio</td></tr>
+<tr><td>전남 구례군</td><td class="n">0</td><td class="n">0</td><td class="n">2</td><td class="n">1,576</td><td class="n">37</td><td class="n">5</td><td class="n">667</td><td class="n">25,766</td><td class="n">13,255</td><td class="n">0.77</td></tr>
+<tr><td>전남 담양군</td><td class="n">1</td><td class="n">0</td><td class="n">2</td><td class="n">1,427</td><td class="n">38</td><td class="n">3</td><td class="n">607</td><td class="n">46,040</td><td class="n">23,924</td><td class="n">0.60</td></tr>
+<tr><td>충남 아산시</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">766</td><td class="n">3</td><td class="n">6</td><td class="n">581</td><td class="n">313,319</td><td class="n">136,987</td><td class="n">0.38</td></tr>
+<tr><td>광주 북구</td><td class="n">2</td><td class="n">1</td><td class="n">0</td><td class="n">734</td><td class="n">2</td><td class="n">5</td><td class="n">336</td><td class="n">433,463</td><td class="n">190,694</td><td class="n">0.42</td></tr>
+<tr><td>전북 진안군</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">28</td><td class="n">25,477</td><td class="n">13,306</td><td class="n">0.77</td></tr>
+<tr><td>서울 종로구</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">6</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">150,183</td><td class="n">74,605</td><td class="n">0.39</td></tr>
+</tbody></table></div>
+<p class="small mute"><b>12월 9일에 피해 6칸을 바꿨어.</b> 한국 피해표에는 중상·경상 구분이 없고(부상 한 칸), 일부파손 자리의 "소파"는 이번 사건 전국 0이야. 그래서 사망·실종을 나눠 6칸을 맞추고, FL을 거의 그대로 알려 주는 집 침수는 피해 칸에서 빼서 정답(집 침수 &gt; 0 → FL 1)에 써. 사람 4칸(사망·실종·부상·이재민)은 인구로, 집 2칸(전파·반파)은 세대 수로 나눠. 진짜 파일에는 주택 수(2023년), 단독주택 비율, exposure_ok 칸도 더 있어. <b>산지 비율</b>은 지진 최종 모델에서 산사태 prior의 κ·z_mtn 항에 들어가는 칸이고, <b>단독주택 비율</b>은 지진 파일 wooden_ratio 자리(후속실험 1·2에서 피해 식의 z_wood로 썼던 칸)라서 같은 틀로 맞춰 넣었어. exposure_ok는 "인구와 주택 수가 둘 다 있나"를 표시한 내 점검용 칸이라 모델은 안 써. 지진의 "비주택" 칸은 풍수해 자료에 없어서 비어 있어.</p>
+
+<h3 style="margin-top:26px">② prior재료_강우: prior + 세기</h3>
+<div class="scroll"><table class="dt">
+<thead><tr class="grp"><th></th><th class="gL">LS prior</th><th colspan="4" class="gF">FL prior 재료 (아직 하나로 안 합침)</th><th class="gF">FL prior</th><th colspan="2" class="gI">세기</th><th class="gE">노출</th></tr>
+<tr><th>시군구</th><th class="n">LHASA p̄</th><th class="n">홍수특보</th><th class="n">위험지도 하천</th><th class="n">위험지도 도시</th><th class="n">수위 단계</th><th class="n">0~1 값</th><th class="n">비 합계</th><th class="n">하루 최대</th><th class="n">면적</th></tr></thead>
+<tbody>
+<tr class="jp"><td>지진 때 칸</td><td class="n">LS_prior</td><td colspan="4" style="text-align:center">(지진엔 재료 단계가 없었어)</td><td class="n">LQ_prior</td><td colspan="2" style="text-align:center">PGV</td><td class="n">area_km2</td></tr>
+<tr><td>전남 구례군</td><td class="n">0.561</td><td class="n">2 경보</td><td class="n">6.33 km²</td><td class="n">2.12 km²</td><td class="n">4 심각</td><td class="n na">미정</td><td class="n">636.7 mm</td><td class="n">252.5 mm</td><td class="n">443 km²</td></tr>
+<tr><td>전남 담양군</td><td class="n">0.409</td><td class="n hl">0 없음</td><td class="n">8.38</td><td class="n">4.03</td><td class="n hl">4 심각</td><td class="n na">미정</td><td class="n">701.8</td><td class="n">413.0</td><td class="n">455</td></tr>
+<tr><td>충남 아산시</td><td class="n">0.068</td><td class="n">2 경보</td><td class="n">56.99</td><td class="n">2.06</td><td class="n">4 심각</td><td class="n na">미정</td><td class="n">582.8</td><td class="n">253.5</td><td class="n">543</td></tr>
+<tr><td>광주 북구</td><td class="n">0.320</td><td class="n">2 경보</td><td class="n">3.58</td><td class="n">2.81</td><td class="n">2 주의보</td><td class="n na">미정</td><td class="n">687.9</td><td class="n">259.5</td><td class="n">120</td></tr>
+<tr><td>전북 진안군</td><td class="n">0.596</td><td class="n">0 없음</td><td class="n">0.17</td><td class="n">5.15</td><td class="n">4 심각</td><td class="n na">미정</td><td class="n">653.3</td><td class="n">221.0</td><td class="n">789</td></tr>
+<tr><td>서울 종로구</td><td class="n">0.065</td><td class="n">0 없음</td><td class="n">0</td><td class="n">0</td><td class="n na">관측소 없음</td><td class="n na">미정</td><td class="n">534.3</td><td class="n">102.6</td><td class="n">24</td></tr>
+</tbody></table></div>
+<p class="small mute">LHASA 값은 계산해 뒀지만 눈금 보정 전이라 엑셀 칸에는 아직 안 넣었어. 노란 칸: 담양은 홍수특보가 "없음"인데 수위는 "심각"까지 갔어. 재료끼리 다른 말을 하는 곳이라 합치는 규칙이 중요한 이유야. 진짜 파일에는 홍수특보 시간, 호우특보 시간 칸도 있어.</p>
+
+<h3 style="margin-top:26px">③ LS_FL_GT: 정답 (침수 시트, 산사태 시트)</h3>
+<div class="two"><div class="scroll"><table class="dt">
+<thead><tr class="grp"><th></th><th colspan="3" class="gF">FL GT (침수 시트)</th></tr>
+<tr><th>시군구</th><th class="n">fl_flag</th><th class="n">기록 건수</th><th>출처</th></tr></thead>
+<tbody>
+<tr class="jp"><td>지진 때 칸</td><td class="n">lq_flag</td><td class="n">-</td><td>source</td></tr>
+<tr><td>전남 구례군</td><td class="n">1</td><td class="n">312</td><td>행정안전부 침수흔적도</td></tr>
+<tr><td>전남 담양군</td><td class="n">1</td><td class="n">206</td><td>행정안전부 침수흔적도</td></tr>
+<tr><td>충남 아산시</td><td class="n">1</td><td class="n">13</td><td>행정안전부 침수흔적도</td></tr>
+<tr><td>광주 북구</td><td class="n hl">NA</td><td class="n">0</td><td>기록 없음</td></tr>
+<tr><td>전북 진안군</td><td class="n">1</td><td class="n">10</td><td>행정안전부 침수흔적도</td></tr>
+<tr><td>서울 종로구</td><td class="n">NA</td><td class="n">0</td><td>기록 없음</td></tr>
+</tbody></table></div><div>
+<div class="fig"><h4>읽는 법</h4>
+<p class="small" style="margin:0 0 8px"><b>1</b> = 침수흔적도에 기록이 있음 (잠김). <b>NA</b> = 기록이 없음 (모름). 지진 파일에는 <b>0</b>(조사했는데 안 났음)도 있었는데, 침수흔적도에는 0이 없어.</p>
+<p class="small" style="margin:0 0 8px">노란 칸 광주 북구는 정답이 NA인데 ① 표에서 집 336동이 잠겼어. 그래서 NA를 0으로 바꾸면 안 돼.</p>
+<p class="small" style="margin:0"><b>산사태 시트</b>는 같은 모양(ls_flag, 출처, 위치 메모)으로 만들어 뒀는데, 산림청 승인 전이라 제목 줄만 있어.</p></div>
+</div></div>
+
+<div class="note">이 엑셀 3개를 모델이 읽는 모양으로 바꾸는 코드(<code>loader_flood.py</code>)도 만들어 뒀어. 229곳이 오류 없이 들어가는 건 확인했어. 시군구 코드는 모든 자료를 <b>2020년 7월 행정구역 229곳</b>으로 통일했고, 세 파일이 같은 229개 코드, 같은 순서로 이어지는 것도 검사했어 (2026년에 바뀐 인천 구 이름, 군위군의 대구 편입, 강원·전북 특별자치도 코드 변경을 모두 2020년 기준으로 되돌림). 남은 칸(LS prior 눈금 보정, FL prior 합치기)이 정해지면 진짜로 돌릴 수 있어. 시군구가 229곳인 건 수원·청주처럼 구가 있는 시를 하나로 묶어서야 (피해 엑셀이 그렇게 나와).</div>
+</div></section>
+
+<section class="band alt" id="c6"><div class="in">
+<span class="ch">6장</span>
+<h2>칸별로 무엇을, 어디서, 어떻게 채웠나</h2>
+<p>모든 칸을 같은 순서로 적었어: <b>자료와 출처 → 숫자로 만든 방법 → 구례군 예시 → 상태</b>. 구례군은 2020년에 섬진강이 넘쳐 가장 많이 잠긴 곳이라 예시로 계속 써.</p>
+
+<div class="sub" style="border:0;margin-top:10px;padding-top:0">
+<div class="secthead"><span class="c c-y">피해 숫자</span><h3>시군구마다 사람과 집 피해 6가지</h3><span class="tag ok">다 모음</span></div>
+<div class="two"><div>
+<dl class="kv">
+<dt>출처</dt><dd>국민재난안전포털 safekorea.go.kr → 자연재난상황통계 → 조회유형 "종합현황 + 시군구", 기간 2020.07.28~08.11, 원인 호우, 화폐기준 2024년 → 엑셀 다운로드</dd>
+<dt>만든 방법</dt><dd>받은 엑셀은 줄이 피해 항목 69개, 칸이 시군구 190곳이야. 모델은 반대로 "시군구 한 곳 = 한 줄"을 읽어서 표를 돌려 놨어. 69줄 중 6줄만 쓰고, 사망과 실종은 합쳤어. 엑셀에 없는 39곳은 피해 보고가 없는 곳이라 0을 넣었어.</dd>
+<dt>확인</dt><dd>190곳을 다 더한 값이 2020년 재해연보의 공식 합계와 똑같아.</dd>
+</dl>
+</div><div class="fig"><h4>받은 엑셀을 돌려서 모델용 표로</h4>
+<div class="plot" style="min-height:190px"><svg id="rot" role="img" aria-label="옆으로 긴 표를 시군구별 표로 돌리는 그림"></svg></div>
+<p class="small mute" style="margin:8px 0 0">집 침수가 많은 곳: 구례 667, 담양 607, 아산 581, 남원 523, 곡성 436동. 집 침수는 침수 정답과 너무 가까워서 피해 칸에서 빼고 정답 쪽에 써 (8장 질문 ⑥).</p></div></div>
+</div>
+
+<div class="sub">
+<div class="secthead"><span class="c c-i">세기</span><h3>시군구마다 비가 얼마나 왔나</h3><span class="tag ok">다 모음</span></div>
+<div class="two"><div>
+<dl class="kv">
+<dt>출처</dt><dd>기상청 기상자료개방포털 data.kma.go.kr → 방재기상관측(AWS) 일자료 + 종관기상관측(ASOS) 일자료의 일강수량. 관측소가 어느 시군구인지는 data.go.kr 15150429 (국립환경과학원_기상청측정소 정보)</dd>
+<dt>만든 방법</dt><dd>시군구 안 관측소마다 15일을 더하고 관측소끼리 평균 낸 <b>비 합계</b>, 가장 많이 온 하루인 <b>하루 최대</b>. 관측소가 고장 난 날은 0이 아니라 "모름"으로 빼고 그날 값이 있는 관측소끼리 평균 냈어. 관측소가 없는 광역시 작은 구 12곳은 그 광역시 평균, 평택처럼 자기 관측소에 빠진 날이 있는 7곳은 그날만 반경 20 km 안 관측소 평균으로 채웠어.</dd>
+<dt>구례군</dt><dd>관측소 3곳 평균 비 합계 636.7 mm, 하루 최대 252.5 mm</dd>
+<dt>왜 필요해</dt><dd>비가 많이 오면 산사태·침수가 없어도 피해가 조금 늘어. 모델은 이 "비만으로 늘어난 몫"을 먼저 빼고, 남은 큰 피해를 숨은 원인 탓으로 봐.</dd>
+</dl></div><div class="fig"><h4>비 합계 순으로 229곳을 넷으로 나눈 집 침수 합계</h4><div class="bars" id="bRain"></div>
+<p class="small mute" style="margin:10px 0 0">비가 많을수록 피해가 커. 세기로 쓸 만해. 비 합계와 하루 최대 중 무엇을 쓸지는 아직 안 정했어.</p></div></div>
+</div>
+
+<div class="sub">
+<div class="secthead"><span class="c c-e">노출</span><h3>피해를 볼 수 있었던 사람과 집이 원래 몇이었나</h3><span class="tag ok">다 모음</span></div>
+<div class="two"><div>
+<div class="scroll"><table class="stack"><thead><tr><th>자료</th><th>출처</th><th class="n">구례군</th></tr></thead><tbody>
+<tr><td>인구, 세대 수</td><td>행정안전부 주민등록 인구통계 jumin.mois.go.kr → 월간 → 전체 시군구 현황 (2020년 7월)</td><td class="n">25,766명<br>13,255세대</td></tr>
+<tr><td>주택 수</td><td>data.go.kr 15159226 (SGIS 주택 시군구집계, 2023년 말)</td><td class="n">9,657호</td></tr>
+<tr><td>면적, 산지 비율</td><td>data.go.kr 15063997 (국토교통부 지적기본통계). 산지 비율 = 지목이 "임야"인 땅 ÷ 전체</td><td class="n">443 km²<br>77%</td></tr>
+</tbody></table></div>
+<p class="small mute">주택 수는 2023년 값이라 지금은 2020년 7월 세대 수를 집 피해의 기준으로 써. 산지 비율 계산법은 지진 엑셀과 거의 같은 걸 확인했어.</p>
+</div><div class="fig"><h4>왜 비율로 봐야 하나: 건수는 2배, 비율은 28배</h4>
+<div class="meter"><span>구례군 667동</span><span class="tr"><i style="width:100%;background:var(--fl)"></i></span><span class="v">5.0%</span></div>
+<div class="meter"><span>광주 북구 336동</span><span class="tr"><i style="width:3.6%;background:var(--fl)"></i></span><span class="v">0.18%</span></div>
+<p class="small mute" style="margin:10px 0 0">잠긴 집 ÷ 세대 수. 광주 북구는 세대가 14배 많아(190,694세대). 노출이 없으면 큰 도시가 무조건 심한 곳으로 보여.</p></div></div>
+</div>
+
+<div class="sub" id="gtrule">
+<div class="secthead"><span class="c c-lsg">LS GT</span><span class="c c-flg">FL GT</span><h3>정답의 기준: 우리 정의와 자료 칸의 정의를 맞대 보고 1·0을 정했어</h3></div>
+<p>통계표의 한 칸을 정답에 쓰려면 먼저 <b>그 칸이 정확히 무엇을 세는지</b>를 원문으로 확인하고, 우리 정의와 겹치는 범위를 봐야 해. 산사태와 침수를 같은 4단계로 따져 봤어.</p>
+<div class="steps4"><div><b>① 우리 정의</b><br>무엇이 일어나면 1인가</div><div><b>② 칸의 공식 정의</b><br>정부 지침 원문</div><div><b>③ 겹치는 범위</b><br>그래서 1만? 0도?</div><div><b>④ 결과</b><br>229곳 1·0·NA</div></div>
+<div class="two"><div>
+<h4 style="color:var(--ls)">LS (산사태) — 사방 칸</h4>
+<p class="small"><b>① 우리 정의.</b> 2020.7.28~8.11에 그 시군구의 <b>산지 자연 사면</b>에서 산사태나 토석류가 한 번이라도 나면 1. 도로 절개지·축대·공사장 같은 <b>인공 사면은 뺌</b> (12월 9일 결정).</p>
+<p class="small" style="margin-bottom:2px"><b>② 사방 칸의 공식 정의.</b> 「자연재난조사 및 복구계획수립 요령」(행정안전부훈령 제85호, 2019년 시행본) 별표, 원문 그대로:</p>
+<div class="quote" style="--c:var(--ls)">"자) 산림청 소관시설 ○ 국ㆍ공ㆍ사유림 등 소유별로 구분조사 - 산사태, 계류보전, 사방댐, 임도 … - 국립공원 내 탐방로 등 공원시설 설치ㆍ관리 지역 외 <b>일반 산림지역에서 발생한 산사태 등의 피해</b> … ○ 피해액 산정은 <b>피해물량(㏊, ㎞, 개소, 본 등)</b>×기준단가"</div>
+<p class="small">합동조사 서식(별지 3, 지금 서식) 예시도 같은 걸 보여줘: <i>"피해현황 산사태 20㏊ → 복구계획 사방 20㏊"</i>. 칸 이름 "사방"은 <b>고칠 공사 이름</b>이고, 적는 숫자는 <b>무너진 산림 넓이</b>야. 임도(숲길)는 따로 줄이 있어.</p>
+<p class="small" style="margin-bottom:2px"><b>③ 겹치는 범위.</b></p>
+<div class="scope L"><div class="t">우리 LS 정의: 산지 자연 사면의 산사태 + 토석류</div>
+<div class="cc"><b>사방 칸 면적(ha)이 세는 것</b>일반 산림지역의 산사태 넓이. 우리 정의와 거의 같은 범위</div>
+<div class="gap">틈(정의 안인데 칸에서 빠질 수 있음): 피해가 작아 신고 안 된 산사태 · 국립공원 시설 구역 안 산사태</div></div>
+<div class="outs"><div><b>칸에는 있지만 정의 밖일 수 있음:</b> 사방댐·계류보전만 망가진 경우. 이땐 개소만 있고 넓이가 0 ha로 적혀 → 넓이 &gt; 0일 때만 1</div><div><b>둘 다 밖:</b> 도로 절개지·축대·공사장 (인공 사면)</div></div>
+<div class="verdict"><span class="y">넓이 &gt; 0</span><span>산림에서 산이 무너졌다 → <b>1</b></span><span class="y">줄 있고 0 / 0</span><span>조사했고 무너진 산이 없다 → <b>0</b> (돗토리 "표에 행 있음·林業 칸 공란 = 0"과 같은 구조)</span><span class="n">개소만, 0 ha</span><span>사방댐만일 수 있음 → <b>NA</b></span><span class="n">줄 없음</span><span>조사 여부 모름 → <b>NA</b> (단, 재해연보에 시도 1년 전체가 0이면 0)</span></div>
+<p class="small" style="margin-bottom:2px"><b>④ 결과 (229곳)</b></p>
+<div class="sbar" style="--c:var(--ls);--c2:var(--ls2)" role="img" aria-label="LS 1 86곳, 0 117곳, NA 26곳"><i class="one" style="flex:86">1 · 86</i><i class="zero" style="flex:117">0 · 117</i><i class="na" style="flex:26">NA 26</i></div>
+<p class="small mute" style="margin:2px 0 0">0 = 표에 줄 있고 0/0 96곳 + 시도 1년 전체 0 (서울·대구·인천·제주) 21곳. NA = 개소만 8곳 + 근거 없음 18곳.</p>
+</div><div>
+<h4 style="color:var(--fl)">FL (침수) — 주택 침수 칸 + 침수흔적도</h4>
+<p class="small"><b>① 우리 정의.</b> 같은 기간에 <b>하천범람</b>(강물이 둑을 넘거나 터뜨려 둑 안쪽 땅으로 들어옴)이나 <b>내수침수</b>(둑 안쪽에 내린 비가 못 빠져 고임, 강물이 높아 배수가 막힌 것도 포함)가 한 번이라도 나면 1. <b>잠긴 곳이 집이든 길이든 논이든 상관없어.</b></p>
+<p class="small" style="margin-bottom:2px"><b>② 주택 침수 칸의 공식 정의.</b> 같은 요령 별표 "(2)주택침수", 원문 그대로:</p>
+<div class="quote" style="--c:var(--fl)">"주택 및 주거를 겸한 건축물(영세점포, 영세가내공장 등)의 <b>주거생활 공간이 침수되어 수리하지 아니하고는 사용할 수 없는</b> 침수피해자를 세대별로 조사"</div>
+<p class="small">재난지원금을 주려고 신고받아 확인하는 숫자야. 같은 부지에 1인 소유 건물이 여러 동이면 1동만 지원하고, 아파트 관리동 지하 변전실 등은 빼. <b>침수흔적도</b>는 행정기관이 실제로 물에 잠겼던 범위를 지도로 그린 기록이라 집인지 아닌지와 상관없지만, 조사해서 그린 곳만 있어.</p>
+<p class="small" style="margin-bottom:2px"><b>③ 겹치는 범위.</b></p>
+<div class="scope F"><div class="t">우리 FL 정의: 하천범람 + 내수침수 (어디가 잠겼든)</div>
+<div class="tiles"><div class="tile cc"><b>집 안 생활공간</b>= 주택 침수 칸이 세는 건 여기뿐</div><div class="tile">길 · 지하차도</div><div class="tile">논 · 밭</div><div class="tile">주거 없는 상가·공장 · 빈집 · 부속건물</div></div>
+<div class="gap">침수흔적도: 위 네 칸 어디든 걸칠 수 있지만, 조사해서 지도로 그린 곳만</div></div>
+<div class="outs"><div><b>경계에 걸림:</b> 둑 바깥 둔치의 강변도로 (올림픽대로 등). FL로 셀지 교수님께 여쭤볼 것 (<a href="#riverroad-ex">아래 예시</a>)</div></div>
+<div class="verdict"><span class="y">집 침수 &gt; 0</span><span>집 안까지 물이 찼다 = 정의 안의 일 → <b>1</b></span><span class="y">흔적도 기록 있음</span><span>잠긴 범위가 지도에 있다 → <b>1</b></span><span class="n">집 침수 0</span><span>집만 안 잠긴 거지, 길·논은 모름 → <b>0 못 줌, NA</b></span></div>
+<p class="small">실제 예: <b>서울 영등포구</b>는 피해표 집 침수가 <b>0동</b>인데, 같은 기간 서울시설공단 기록에 올림픽대로 여의 구간이 <b>나흘</b>(8.3·8.5·8.9·8.11) 잠겼어. 집 칸이 0이어도 집 밖은 잠길 수 있다는 실제 예야 (다만 둔치 도로라 FL로 셀지는 아직 질문 중).</p>
+<p class="small" style="margin-bottom:2px"><b>④ 결과 (229곳)</b></p>
+<div class="sbar" style="--c:var(--fl);--c2:var(--fl2)" role="img" aria-label="FL 1 129곳, 0 0곳, NA 100곳"><i class="one" style="flex:129">1 · 129</i><i class="na" style="flex:100">NA 100</i></div>
+<p class="small mute" style="margin:2px 0 0">1 = 흔적도 65곳 + 흔적도는 없고 집 침수만 있는 64곳. 0은 "하천범람·내수침수 없음"이라 적힌 문서가 있어야 해서 아직 0곳.</p>
+</div></div>
+<div class="fig" style="margin-top:14px"><h4>한 줄로: 칸이 세는 범위가 우리 정의를 다 덮어야 0을 줄 수 있어</h4>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>쓴 칸</th><th>칸 범위 vs 우리 정의</th><th>칸 &gt; 0</th><th>칸 = 0</th></tr></thead><tbody>
+<tr><td><b>LS</b></td><td>사방 (ha)</td><td>거의 같음</td><td>1</td><td><b>0</b> (그 시군구 줄이 있을 때)</td></tr>
+<tr><td><b>FL</b></td><td>주택 침수 (동)</td><td>정의의 일부 (집 안만)</td><td>1</td><td><b>NA</b> (영등포처럼 길은 잠길 수 있어)</td></tr>
+<tr><td><b>FL</b></td><td>침수흔적도</td><td>정의의 일부 (조사한 곳만)</td><td>1</td><td><b>NA</b></td></tr>
+</tbody></table></div>
+<p class="small mute" style="margin:8px 0 0">원문으로 확인한 것: 요령 별표의 두 정의, 별지 3 서식 예시(지금 서식이라 2020년 서식과 같은지는 못 봄), 영등포 피해표 값과 도로 기록. 내 판단인 것: "사방 칸 ≈ 우리 LS 정의"라는 비교, 개소만 있고 0 ha면 사방댐이라 NA로 둔 것. 지진 때도 0은 문헌에서 "없음"을 확인한 곳만 줬어.</p>
+</div>
+</div>
+
+<div class="sub">
+<div class="secthead"><span class="c c-flg">FL GT</span><h3>침수 정답: 피해표 집 침수 + 침수흔적도</h3><span class="tag ok">다 모음</span></div>
+<div class="two"><div>
+<dl class="kv">
+<dt>출처 ①</dt><dd>재난안전데이터공유플랫폼 safetydata.go.kr → API DSSP-IF-00117 (침수흔적도) → 인증키로 전체 38,003건 받음 (2002년 ~ 2022년 9월)</dd>
+<dt>만든 방법</dt><dd>시작 날짜가 2020년 장마 15일 안에 드는 기록만 남겨 (5,950건). 시군구에 기록이 하나라도 있으면 <b>1</b>.</dd>
+<dt>구례군</dt><dd>312건 → 1 (잠김). 건수는 모델에 안 넣어.</dd>
+<dt>출처 ②</dt><dd>피해표(국민재난안전포털, 7.28~8.11)의 "건물 침수(동)" 칸. 0보다 크면 <b>1</b> (12월 9일 추가, 기준은 <a href="#gtrule">위</a>)</dd>
+<dt>둘 다 없는 곳</dt><dd><b>0이 아니라 "모름"(NA)</b>으로 뒀어. 기록이 없다는 건 "안 잠겼다"가 아니라 "조사 기록이 없다"는 뜻이라서야.</dd>
+</dl></div><div class="fig"><h4>229개 시군구를 나눠 보면</h4><div class="bars" id="bGT"></div>
+<p class="small mute" style="margin:10px 0 0">기록이 없는데 집 침수가 있는 곳이 64곳이야 (광주 북구 336동, 순창 166, 전주 137, 함평 131, 금산 130). 거꾸로 기록이 있는 65곳은 전부 집 침수가 있어서, 두 자료가 잘 맞아. <b>12월 9일부터 이 64곳도 1</b>로 줬어 (집 침수를 피해 칸에서 뺐으니 정답에 써도 돼). 그래서 FL 정답 1은 <b>129곳</b>이야. 침수흔적도는 이제 하천범람/내수침수 구분(fl_type)과 교차 확인에 써.</p>
+<p class="small" style="margin:8px 0 0"><b>"집 침수"는 어떤 기준으로 세?</b> 집 안 생활공간이 잠겨 고쳐야 쓸 수 있는 집만 세. 원문과 왜 1만 줄 수 있는지는 <a href="#gtrule">위 정답의 기준</a>에 있어.</p>
+<p class="small mute" style="margin:6px 0 0">걸리는 점: ① 재난지원금을 주려고 신고받아 확인하는 숫자라, 신고 안 한 집은 빠져. 그래서 0이라고 안 잠긴 건 아니야 (0은 안 줌). ② 강이 넘친 건지 빗물이 못 빠진 건지는 안 나눠 (fl_type 불명).</p></div></div>
+</div>
+
+<div class="sub">
+<div class="secthead"><span class="c c-lsg">LS GT</span><h3>산사태 정답: 공식 피해표의 "사방" 칸으로 1·0을 줬어</h3><span class="tag ok">1차 반영</span><span class="tag half">독립 출처 아님</span></div>
+<div class="two"><div>
+<dl class="kv">
+<dt>출처 ①</dt><dd>국민재난안전포털 자연재난상황통계(시군구), 2020.7.28~8.11, 공공시설 <b>"사방(개소/ha)"</b> 줄. 피해 숫자와 같은 파일이야</dd>
+<dt>이 칸이 뭐야</dt><dd>일반 산림지역에서 무너진 산의 넓이(ha)와 군데 수. 원문과 우리 정의와의 비교는 <a href="#gtrule">위 정답의 기준</a></dd>
+<dt>출처 ②</dt><dd>「2020 재해연보」 시도별 피해 총괄: 서울·대구·인천·제주는 2020년 <b>한 해 전체</b> 사방 0개소/0ha</dd>
+<dt>만든 방법</dt><dd>표에 줄이 있고 면적 &gt; 0 → <b>1</b> (86곳) · 줄이 있고 0개소/0ha → <b>0</b> (96곳, 돗토리 "표에 행 있음·임업 칸 공란 = 0"과 같은 구조) · 줄은 없지만 시도 연간 0 → <b>0</b> (21곳) · 개소만 있고 면적 0 (사방댐만 망가졌을 수 있음) 8곳과 근거 없는 18곳 → <b>NA</b></dd>
+
+<dt>걸리는 점</dt><dd>① 집 피해와 같은 정부 보고에서 나온 다른 항목이라 완전히 독립된 출처는 아니야. ② 산림청 과거산사태 API가 승인되면 1을 따로 한 번 더 확인할 수 있어 (<a href="#lsapi">아래</a>)</dd>
+</dl></div><div class="fig"><h4>229곳의 산사태 정답</h4>
+<p class="small" style="margin:0 0 10px">지진 돗토리 LS 시트는 36곳 중 1=15, 0=9, NA=12였어.</p>
+<div class="meter"><span>1 (났다)</span><span class="tr"><i style="width:37.6%"></i></span><span class="v">86곳</span></div>
+<div class="meter"><span>0 (안 났다)</span><span class="tr"><i style="width:51.1%"></i></span><span class="v">117곳</span></div>
+<div class="meter"><span>NA (모름)</span><span class="tr"><i style="width:11.4%"></i></span><span class="v">26곳</span></div>
+<p class="small" style="margin:10px 0 0">0인 117곳: 서울 25, 경기 16, 부산 13, 경북 11, 인천 10, 대구 8, 전남 8, 경남 7, 강원 6, 충남 4, 그 밖 9. 다른 출처(산사태 발생 지점 공개 샘플 94점)와 맞춰 보니 0인 곳에 찍힌 점은 없었어.</p>
+</div></div>
+</div>
+
+<div class="sub" id="sabang">
+<div class="secthead"><span class="c c-lsg">LS GT</span><h3>"사방 13개소"가 무슨 뜻이고, 0을 어떻게 읽었나: 돗토리와 나란히</h3></div>
+<div class="two"><div>
+<p><b>왜 "막는다"는 이름 칸에 피해가 적혀?</b> 정부 피해표의 줄 이름은 <b>"무엇이 망가졌나 = 어느 공사로 고칠 피해냐"</b>로 붙어 있어. "도로" 줄에는 망가진 도로를, "하천" 줄에는 망가진 하천 둑을 적어. "사방" 줄에는 <b>산림청이 사방 공사(무너진 산을 다시 다지고 흙막이를 세우는 공사)로 고쳐야 할 피해</b>, 곧 무너진 산을 적어.</p>
+<p><b>"구례군 사방 13개소 / 12.43 ha"</b>는 이런 뜻이야. 이번 장마에 구례군에서 산이 무너진 곳이 <b>13군데</b>(개소 = 군데)이고, 무너진 넓이를 다 합치면 <b>12.43 ha</b>(축구장 약 17개)야. 그래서 0보다 크면 "산사태가 났다"이고, 0이면 "산 무너진 곳 없음"이야.</p>
+<p class="small">근거 원문은 <a href="#gtrule">위 정답의 기준</a>에 있어. 단위의 개소(個所)는 일본어 箇所(かしょ)와 같은 말이야.</p>
+</div><div class="fig"><h4>실제 피해표에서 구례군 줄 일부 (원본 숫자)</h4>
+<table class="stack"><thead><tr><th>줄 이름</th><th>단위</th><th>구례군</th><th>뜻</th></tr></thead><tbody>
+<tr><td>건물 침수</td><td>동</td><td>667</td><td>물에 잠긴 집 667채</td></tr>
+<tr><td>도로</td><td>개소 / m</td><td>27 / 545</td><td>망가진 도로 27군데, 합쳐서 545 m</td></tr>
+<tr><td>하천</td><td>개소 / m</td><td>29 / 2,096</td><td>망가진 하천 둑 29군데</td></tr>
+<tr><td><b>사방</b></td><td>개소 / ha</td><td><b>13 / 12.43</b></td><td><b>무너진 산 13군데, 넓이 12.43 ha</b></td></tr>
+<tr><td>임도</td><td>개소 / km</td><td>2 / 0.25</td><td>산속 숲길이 무너진 곳 2군데 (이건 사방과 따로 적어)</td></tr>
+</tbody></table></div></div>
+
+<div class="fig" style="margin-top:14px"><h4>돗토리(지진)와 2020 장마(풍수해)를 똑같은 규칙으로 읽었어</h4>
+<div class="two"><div>
+<p class="small" style="margin:0 0 6px"><b>지진:</b> 鳥取県防災危機管理課(2001)『平成12年鳥取県西部地震の記録』 p.26 「農林水産業関係被害状況」, p.30 「林業関係被害状況」의 <b>林地崩壊(산림 땅이 무너짐) 칸</b>, 단위 箇所</p>
+<table class="stack"><thead><tr><th>시정촌</th><th>표에 적힌 것</th><th>정답</th></tr></thead><tbody>
+<tr><td>히노초 日野町</td><td>林地崩壊 50箇所 (현 최다)</td><td><b>1</b></td></tr>
+<tr><td>사이하쿠초 西伯町</td><td>林地崩壊 34箇所</td><td><b>1</b></td></tr>
+<tr><td>사카이미나토시 境港市</td><td>표에 줄 있음, 농지 23·시설 52는 적힘, <b>林業 칸 공란</b></td><td><b>0</b></td></tr>
+<tr><td>히에즈손 日吉津村</td><td>표에 줄 있음, 시설 5는 적힘, 林業 칸 공란</td><td><b>0</b></td></tr>
+<tr><td>지즈초 智頭町</td><td><b>표에 줄 없음</b> (조사했는지 모름)</td><td>NA</td></tr>
+</tbody></table></div><div>
+<p class="small" style="margin:0 0 6px"><b>풍수해:</b> 국민재난안전포털 시군구 피해표(2020.7.28~8.11)의 <b>사방 칸</b>, 단위 개소/ha. 줄이 없는 곳은 「2020 재해연보」 시도 표를 봄</p>
+<table class="stack"><thead><tr><th>시군구</th><th>표에 적힌 것</th><th>정답</th></tr></thead><tbody>
+<tr><td>충북 충주시</td><td>사방 194개소 / 157.82 ha</td><td><b>1</b></td></tr>
+<tr><td>전남 구례군</td><td>사방 13개소 / 12.43 ha</td><td><b>1</b></td></tr>
+<tr><td>경기 성남시</td><td>표에 줄 있음, 주택 침수 27동은 적힘, <b>사방 0 / 0</b></td><td><b>0</b></td></tr>
+<tr><td>서울 관악구</td><td>표에 줄 있음, 이재민 1명은 적힘, 사방 0 / 0</td><td><b>0</b></td></tr>
+<tr><td>부산 금정구</td><td><b>표에 줄 없음</b>, 부산 연간 사방도 16개소</td><td>NA</td></tr>
+</tbody></table></div></div>
+<p class="small" style="margin:10px 0 0">풍수해에만 있는 두 경우: ① <b>서울 강남구</b>는 줄이 없지만 재해연보에 서울 2020년 한 해 전체 사방이 0개소라서 0. ② <b>경남 하동군</b>은 사방 7개소인데 넓이가 0 ha라서 NA. 산은 안 무너지고 사방댐(흙 막는 작은 댐)만 망가졌을 수 있어서야.</p>
+<p class="small mute" style="margin:6px 0 0">걱정되는 점: 사방 칸은 집 피해 숫자와 같은 정부 보고에서 나와서, 완전히 따로 확인한 정답은 아니야. 돗토리 p.26 표도 피해 집계표였어.</p>
+</div>
+</div>
+
+<div class="sub" id="lsapi">
+<div class="secthead"><span class="c c-lsg">LS GT</span><h3>산사태 1을 한 번 더 확인할 길: 산림청 과거산사태 API</h3><span class="tag no">활용 승인 대기</span></div>
+<div class="two"><div>
+<dl class="kv">
+<dt>자료</dt><dd>공공데이터포털 15074816 「산림청_과거산사태 정보」 (제공: 산림청 산사태방지과, 2025-11-19 수정). 개발계정은 <b>심의 후 승인</b>이라 지금 기다리는 중</dd>
+<dt>돌려주는 칸</dt><dd>원문 응답표 그대로: 산사태재해년도(예: 2019), <b>산사태재해명</b>(예: "10.02~10.03"), 시도명, 시군구명, <b>읍면명</b>(예: 근덕면), <b>산사태피해면적</b>(예: 0.34)</dd>
+<dt>쓰는 법</dt><dd>재해년도 = 2020이고 재해명이 이번 장마 기간(7.28~8.11)에 걸치는 줄만 골라서, 시군구별로 면적을 합침 → 면적 &gt; 0이면 LS = 1. 침수흔적도로 FL 1을 만든 것과 같은 방법이야</dd>
+</dl></div><div class="fig"><h4>지금 1(사방 칸)과 뭐가 달라?</h4>
+<table class="stack"><thead><tr><th></th><th>피해표 사방 칸 (지금)</th><th>산림청 API (승인되면)</th></tr></thead><tbody>
+<tr><td>누가 적나</td><td>행정안전부 피해 집계 (집 피해와 같은 보고)</td><td>산림청 산사태 기록</td></tr>
+<tr><td>얼마나 자세히</td><td>시군구, 개소·ha</td><td>읍면까지, 피해면적</td></tr>
+<tr><td>0도 주나</td><td>줄 있고 0이면 0</td><td><b>아니, 난 곳만 있어</b> (1만)</td></tr>
+<tr><td>기간 고르기</td><td>파일 자체가 7.28~8.11</td><td>날짜 칸 없음 → 재해명("07.28~08.11" 같은 글)으로 골라야 함</td></tr>
+</tbody></table>
+<p class="small" style="margin:10px 0 0">그래서 이 API는 <b>1을 다른 기관 기록으로 한 번 더 맞춰 보는 용도</b>야. 사방 칸 1(86곳)과 얼마나 겹치는지 보면, 사방 칸을 정답으로 써도 되는지 판단하는 근거도 돼. 0은 여전히 사방 칸에서만 나와.</p>
+<p class="small mute" style="margin:6px 0 0">아직 실제 응답을 못 받아서 2020년 줄이 몇 개인지, 재해명이 정확히 어떻게 적혔는지는 몰라. 시도명이 "강원특별자치도"처럼 지금 이름으로 오면 2020년 행정구역으로 되돌려야 해.</p>
+</div></div>
+</div>
+
+<div class="sub" id="neg">
+<div class="secthead"><span class="c c-lsg">LS GT</span><span class="c c-flg">FL GT</span><h3>음성 정답(0) 모으기: 지진 때처럼 문헌으로</h3><span class="tag ok">LS 1차 반영</span><span class="tag half">FL 0은 아직 없음</span></div>
+<div class="two"><div>
+<p><b>왜 필요해?</b> 지금 정답은 "1"과 "모름"뿐이라 채점(AUC)을 못 해. 지진 연구도 "안 났다(0)"는 판독 지도나 문헌으로 따로 확인해서 넣었어. 예를 들어 돗토리 지진에서는 현의 피해표에 그 시정촌 줄이 있고 <b>산림 붕괴 칸이 공란</b>이면 0으로 봤어.</p>
+<p><b>규칙 (12월 9일 정함):</b> "기록이 없다"는 0이 아니야. 0은 두 경우만 줘.</p>
+<ol class="small" style="margin:0 0 12px;padding-left:1.3em">
+<li>조사 대상과 항목이 분명한 공식 표에 그 시군구가 나오고, 그 칸이 0이나 "없음"인 경우</li>
+<li>의회 회의록, 업무보고, 재난보고서, 연구보고서에 "피해 없음"이 적힌 경우</li>
+</ol>
+<p class="small">FL은 하천범람과 내수침수를 다 포함하니까 <b>둘 다 없었다는 근거</b>가 있어야 0이야. prior 값이 낮다는 이유로 고르지 않아 (그러면 모델이 정답을 미리 아는 셈이 돼).</p>
+<p><b>침수 "후보 100곳" 명단은 뭐야?</b> 0을 주는 명단이 아니라 <b>문서를 찾아볼 곳의 목록</b>이야. 229곳을 이렇게 나눴어.</p>
+<ul class="small" style="margin:0 0 12px;padding-left:1.3em">
+<li><b>65곳</b>: 침수흔적도 기록 있음 → 이미 1</li>
+<li><b>64곳</b>: 기록은 없지만 집이 잠긴 피해가 있음 → 0이 될 수 없어서 조사 대상에서 뺌. 처음엔 집 침수가 모델 입력이라 NA로 뒀는데, 12월 9일에 집 침수를 피해 칸에서 빼면서 <b>1</b>로 바꿨어</li>
+<li><b>100곳</b>: 기록도 없고 집 침수도 0 → 0일 <b>수도</b> 있는 곳. 그래서 이 100곳만 지자체 보고서, 의회 회의록 같은 문서를 뒤져서 "피해 없음" 근거를 찾아. 근거가 나온 곳만 0, 못 찾으면 NA 그대로야. 거꾸로 도로·지하차도 침수 기록이 나오면 1 쪽 근거가 돼.</li>
+</ul>
+</div><div>
+<div class="fig"><h4>누가 무엇을 하나</h4>
+<div class="pipe" style="margin:0 0 10px">
+<div class="p"><b>① 후보 정하기 (나)</b>FL 100곳 명단, LS 확인할 문헌 목록</div><span class="x">→</span>
+<div class="p"><b>② 문헌 찾기 (나 + GPT)</b>같은 요청을 양쪽에서. 내 쪽에서 안 열리는 한국 사이트를 GPT가 열 수 있어서</div><span class="x">→</span>
+<div class="p"><b>③ 원문 대조 (나)</b>링크를 직접 열어 인용문이 정말 있는지 확인. GPT가 쪽수·문장을 지어낼 수 있어서</div><span class="x">→</span>
+<div class="p"><b>④ 엑셀 반영</b>확인된 것만 0/1, 나머지 NA</div>
+</div>
+<p class="small" style="margin:0">엑셀 칸은 지진 LS_LF 파일과 같게 해: muni_code, muni_kr, ls_flag/fl_flag, source(문헌명·쪽·URL), location_note(판단 근거와 인용), ls_type/fl_type, *_type_source.</p></div>
+<div class="fig" style="margin-top:14px"><h4>12월 9일 1차 조사 결과 (원문 직접 확인한 것만 반영)</h4>
+<table class="stack"><thead><tr><th>대상</th><th>찾은 것</th><th>엑셀에 어떻게</th></tr></thead><tbody>
+<tr><td>LS 전국</td><td>피해표 "사방" 칸이 산림 산사태 면적이라는 공식 정의 (요령 별표). 줄 있는 190곳 중 96곳이 0</td><td>1=86, 0=117, NA=26 (위 LS GT 칸)</td></tr>
+<tr><td>LS 서울 25개 구</td><td>세 출처 원문 확인: 재해연보 서울 2020년 전체 사방 0 · 서울연구원 인포그래픽 제354호 [표 2] 2020년 산사태 0건 · 시의회 푸른도시국 업무보고 "피해 발생현황 : 없음 ('20. 8. 18. 현재)". 셋 다 시 전체 숫자이고 산지만 셈. 인공 사면은 LS 정의에서 빼기로 해서 범위가 맞음</td><td>25곳 모두 0, 세 출처를 source 칸에 적음</td></tr>
+<tr><td>FL 100곳</td><td><b>"침수 없음" 근거는 한 곳도 못 찾았어.</b> 의회 회의록·서울시 사이트는 여기서 막혀 있음. 제주 표는 0이 빈칸 대신 쓰인 거라 부족</td><td>0 없음, 전부 NA</td></tr>
+<tr><td>FL 서울 5개 구</td><td>서울시설공단 도로 침수 기록(원문 확인): 영등포·서초·용산·성동·강서의 올림픽대로·강변북로·지하차도가 한강 수위로 잠김</td><td>NA + "1 후보" 메모. 강 안쪽 도로가 잠긴 걸 FL로 셀지 정해야 해</td></tr>
+<tr><td>FL 1인 129곳</td><td>침수흔적도 65곳 + 피해표 집 침수 &gt; 0인 64곳 (12월 9일, 집 침수를 피해 칸에서 뺀 뒤)</td><td>fl_type: 내수 21, 혼재 16, 하천 15, 불명 77 (흔적도 원인 칸을 낱말로 나눈 내 판단, 집 침수만 있는 64곳은 불명)</td></tr>
+</tbody></table></div>
+<div class="fig" style="margin-top:14px" id="riverroad-ex"><h4>교수님께 여쭐 실제 예시: FL 음성(0) 후보를 찾다가 나온 강변도로 침수 기록</h4>
+<p class="small" style="margin:0 0 8px"><b>어디서 나왔나:</b> FL=0 근거를 찾던 100곳(침수흔적도 기록 없음 + 주택 침수 0동) 가운데 서울 구들을 조사하다가 나왔어. 서울시설공단의 자동차전용도로 침수 기록(공공데이터포털 15130537, 원문 CSV)이고, 설명에는 "한강과 중랑천의 수위 상승"으로 잠겼다고 적혀 있어. 아래는 2020년 사건 기간 줄 <b>전부</b>야.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>침수일</th><th>노선</th><th>침수구간 (원문)</th><th>구 (내 판단)</th><th>그 구의 지금 FL</th></tr></thead><tbody>
+<tr><td>2020-08-03</td><td>동부간선도로</td><td>월계1교~이화철교</td><td>노원구</td><td>NA (주택 침수 있음, 원래 0 불가)</td></tr>
+<tr><td>2020-08-03</td><td>올림픽대로</td><td>여의상류IC</td><td rowspan="1">영등포구</td><td>NA, 100곳 중 하나</td></tr>
+<tr><td>2020-08-05</td><td>올림픽대로</td><td>여의상·하류IC 및 본선구간</td><td>영등포구</td><td>〃</td></tr>
+<tr><td>2020-08-05</td><td>올림픽대로</td><td>화곡지하차도</td><td>강서구 (가장 불확실)</td><td>NA, 100곳 중 하나</td></tr>
+<tr><td>2020-08-05</td><td>올림픽대로</td><td>구반포지하차도</td><td>서초구</td><td>NA, 100곳 중 하나</td></tr>
+<tr><td>2020-08-05</td><td>강변북로</td><td>한강철교 하부</td><td>용산구</td><td>NA, 100곳 중 하나</td></tr>
+<tr><td>2020-08-05</td><td>강변북로</td><td>성수대교북단지하차도</td><td>성동구</td><td>NA, 100곳 중 하나</td></tr>
+<tr><td>2020-08-05</td><td>동부간선도로</td><td>성수JC~내부분기점, 장평교~장안철교</td><td>성동구 (일부 동대문)</td><td>〃</td></tr>
+<tr><td>2020-08-09</td><td>올림픽대로</td><td>여의상·하류IC 및 본선구간</td><td>영등포구</td><td>〃</td></tr>
+<tr><td>2020-08-11</td><td>올림픽대로</td><td>여의상류IC</td><td>영등포구</td><td>〃</td></tr>
+</tbody></table></div>
+<p class="small" style="margin:10px 0 0"><b>GT에 주는 영향:</b> 이 5개 구(영등포·강서·서초·용산·성동)는 물이 실제로 찼으니 <b>0은 줄 수 없어</b>. 남은 질문은 이걸 <b>1로 셀지</b>야.</p>
+<div class="two" style="margin-top:8px"><div class="note"><b>(가) 1로 센다</b><br>FL = "그 구 안에서 물이 찬 곳이 있었나". 정답 1이 65 → 70곳으로 늘어. 대신 한강 둔치가 잠길 때마다 강변 구가 다 1이 돼서, "강이 불었나"와 구분이 안 돼.</div>
+<div class="note"><b>(나) 세지 않는다 (지금 상태, 내 의견)</b><br>FL = "제방 밖 마을이 강물이나 빗물에 잠겼나". 둔치 도로는 큰물 때 잠기라고 둔 땅이라 빼. 5곳은 NA로 남아. 지하차도 3곳은 마을 쪽에서 빗물이 못 빠진 것이면 내수침수라서 따로 확인해야 해.</div></div>
+<p class="small mute" style="margin:8px 0 0">확인된 것: 위 표의 날짜·노선·구간·"수위 상승" 설명 (원문 CSV). 내 판단: 구간 → 구 배정, 각 구간이 제방 안쪽인지 바깥쪽인지.</p>
+</div>
+<div class="fig" style="margin-top:14px" id="riverroad"><h4>강변도로가 잠긴 건 왜 애매해? 강 단면으로 보면</h4>
+<svg viewBox="0 0 760 250" style="width:100%;height:auto" role="img" aria-label="강 단면: 마을, 제방, 둔치 강변도로, 강">
+<rect x="0" y="0" width="760" height="250" fill="var(--sky)"/>
+<path d="M0 150 L250 150 L290 95 L330 95 L360 175 L470 175 L490 205 L760 205 L760 250 L0 250 Z" fill="var(--ground)"/>
+<path d="M360 175 L470 175 L490 205 L760 205 L760 250 L330 250 Z" fill="var(--ground)"/>
+<path d="M342 140 L360 175 L470 175 L490 205 L760 205 L760 140 Z" fill="var(--water)" opacity=".55"/>
+<path d="M490 205 L760 205 L760 250 L490 250 Z" fill="var(--water)"/>
+<rect x="385" y="163" width="60" height="12" fill="var(--mute)"/>
+<text x="415" y="157" text-anchor="middle" font-size="13" fill="var(--ink)">강변도로</text>
+<rect x="60" y="118" width="38" height="32" fill="var(--bg)" stroke="var(--ink)"/><rect x="120" y="126" width="30" height="24" fill="var(--bg)" stroke="var(--ink)"/>
+<text x="120" y="182" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="700">제내지 (마을 쪽)</text>
+<text x="310" y="86" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="700">제방</text>
+<text x="560" y="128" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="700">제외지 (강 쪽: 둔치·강)</text>
+<text x="620" y="232" text-anchor="middle" font-size="13" fill="var(--bg)">평소 강물</text>
+<text x="600" y="160" text-anchor="middle" font-size="12" fill="var(--ink)">불어난 강물</text>
+</svg>
+<div class="scroll"><table class="stack"><thead><tr><th>종류</th><th>물이 어디서 와서 어디가 잠기나</th><th>이번 기록</th></tr></thead><tbody>
+<tr><td><b>하천범람</b> (FL)</td><td>강물이 제방을 <b>넘거나 무너뜨리고</b> 마을 쪽(제내지)으로 들어옴</td><td>침수흔적도 "황강 월류", "제방붕괴로 하천 범람" 같은 기록</td></tr>
+<tr><td><b>내수침수</b> (FL)</td><td>마을 쪽에 내린 빗물이 빠지지 못해 고임. 강물이 높아서 배수구로 못 빠지거나 거꾸로 올라오는 것도 여기 들어가</td><td>침수흔적도 "배수불량 내수침수", "하천 수위 상승으로 배제불량"</td></tr>
+<tr><td><b>강 안쪽 도로가 잠김</b> (?)</td><td>제방은 버티고 마을은 멀쩡. 강물이 불어나 <b>원래 강이 차지하는 땅(둔치)</b> 위의 도로만 잠김</td><td>동부간선도로(중랑천 둔치), 올림픽대로·강변북로 일부 구간</td></tr>
+</tbody></table></div>
+<p class="small" style="margin:10px 0 0"><b>왜 애매하냐면:</b> 세 번째는 강물이 강 밖으로 넘친 게 아니라서 엄밀히는 하천범람이 아니야. 빗물이 못 빠진 것도 아니라서 내수침수도 아니야. 둔치는 원래 큰물 때 잠기라고 비워 둔 땅이라, 한강이 크게 불면 매번 잠겨. 이걸 1로 세면 한강·중랑천을 낀 구는 거의 다 1이 돼. 그러면 FL 정답이 "그 구가 피해를 입었나"가 아니라 "강이 불었나"를 재게 돼.</p>
+<p class="small" style="margin:8px 0 0"><b>다만 지하차도 3곳은 다를 수 있어.</b> 구반포·화곡·성수대교북단 지하차도는 마을 쪽에 있을 수도 있어. 그렇다면 강물이 높아 빗물이 못 빠진 <b>내수침수</b>일 수 있어. 시설공단 기록에는 "한강·중랑천 수위 상승" 때문이라고만 나와서, 어느 쪽인지는 아직 몰라.</p>
+<p class="small mute" style="margin:8px 0 0">확인된 것: 날짜·구간·"수위 상승" 설명 (공공데이터포털 15130537 원문). 내 판단: 각 구간이 제방 안쪽인지 바깥쪽인지 (지도와 일반 지식으로 짐작했고, 문서로 확인하지 않았어).</p>
+</div>
+</div></div>
+</div>
+
+<div class="sub">
+<div class="secthead"><span class="c c-lsp">LS prior</span><h3>산사태 짐작: NASA LHASA</h3><span class="tag ok">받음</span><span class="tag half">눈금 보정 필요</span></div>
+<div class="two"><div>
+<dl class="kv">
+<dt>출처</dt><dd>NASA GES DISC → Global Landslide Nowcast 2.0 (LHASA) → Earthdata 계정으로 한국 부분만. 2020-07-27 ~ 08-11, 16일 치</dd>
+<dt>이게 뭐야</dt><dd>위성으로 잰 비, 경사, 땅 성질로 "오늘 이 칸(약 1 km)에서 산사태가 날 확률"을 매일 계산한 지도야. 지진 때 USGS 산사태 지도와 가장 비슷한 기성품이야.</dd>
+<dt>만든 방법</dt><dd>칸마다 16일 중 가장 높았던 값 → 시군구 안 칸들의 평균</dd>
+<dt>구례군</dt><dd>0.561 (칸 620개, 전국 평균 0.13, 가장 높은 곳 진안 0.596)</dd>
+</dl>
+<p class="note L">문제: 값이 너무 커. 일본 지진 USGS 값은 칸 평균이 0.001 정도였는데 LHASA는 0.1 단위야. 그대로 넣으면 거의 모든 시군구가 "산사태 확실"로 나와. 어떻게 맞출지는 7장에 있어.</p>
+</div><div class="fig"><h4>LHASA는 산이 많고 비가 센 곳을 높게 봐</h4>
+<p class="small" style="margin:0 0 10px">시군구 값과 산지 비율의 순위 상관 0.65, 하루 최대 비와 0.51. 방향은 맞는데 크기가 너무 커.</p>
+<div class="meter"><span>진안</span><span class="tr"><i style="width:59.6%"></i></span><span class="v">0.596</span></div>
+<div class="meter"><span>구례</span><span class="tr"><i style="width:56.1%"></i></span><span class="v">0.561</span></div>
+<div class="meter"><span>전국 평균</span><span class="tr"><i style="width:13%"></i></span><span class="v">0.13</span></div>
+<div class="meter"><span>일본 지진 USGS (참고)</span><span class="tr"><i style="width:.4%;min-width:2px"></i></span><span class="v">0.001</span></div>
+</div></div>
+</div>
+
+<div class="sub">
+<div class="secthead"><span class="c c-flp">FL prior</span><h3>침수 짐작: 완성품이 없어서 재료 3개를 모았어</h3><span class="tag ok">재료 받음</span><span class="tag half">합치는 법 미정</span></div>
+<p>USGS 액상화 지도처럼 "그 사건에 맞춰 만든 침수 확률 지도"가 한국에는 없어. 그래서 각자 다른 질문에 답하는 정부 자료 3개를 모았어. 12월 9일 작업은 거의 다 이 칸이었어.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>재료</th><th>답하는 질문</th><th>출처</th><th>구례군 값</th></tr></thead><tbody>
+<tr><td>① 홍수특보</td><td>강이 넘칠 만큼 물이 불어서 나라가 경보를 냈나</td><td>4개 홍수통제소(한강 hrfco.go.kr, 낙동강, 영산강, 금강 geumriver.go.kr) 누리집 → 홍수특보 발령사항 → 과거년도 → CSV. 지점 → 시군구는 data.go.kr 15152567</td><td>경보, 90.8시간</td></tr>
+<tr><td>② 홍수위험지도</td><td>원래 잘 잠기는 땅인가 (100년에 한 번 올 비 기준)</td><td>data.go.kr 15141718 (도시침수), 15141710 (국가하천) 침수심 통계 API. 지도 파일은 data.floodmap.go.kr → 자료 다운로드</td><td>하천 6.33 km², 도시 2.12 km²</td></tr>
+<tr><td>③ 하천 수위</td><td>강물이 실제로 기준선을 몇 단계까지 넘었나</td><td>한강홍수통제소 OpenAPI api.hrfco.go.kr (전국 관측소). 네 PC에서 스크립트로 받음</td><td>4단계 (심각까지)</td></tr>
+</tbody></table></div>
+<p class="small mute">기상청 호우특보도 받아 봤는데, 이번 사건에서는 229곳 중 188곳이 경보까지 가서 피해 난 곳을 거의 못 가려냈어. 그래서 위 3개를 중심으로 봐.</p>
+
+<div class="two" style="margin-top:18px">
+<div class="fig"><h4>① 홍수특보 단계별, 실제로 잠긴(침수흔적도 있는) 시군구 비율</h4><div class="bars" id="b1"></div>
+<p class="small mute" style="margin:10px 0 0">금강 기록을 12월 9일에 붙여서 4개 통제소가 다 모였어. 2020년 장마 161건, 관측소 45곳, 시군구 99곳.</p></div>
+<div class="fig"><h4>② 구례군 100년 빈도 침수 넓이: 지도끼리 겹쳐</h4>
+<div class="plot" style="min-height:200px"><svg id="venn" role="img" aria-label="국가하천과 지방하천 침수 넓이 겹침"></svg></div>
+<div class="legend"><span><i style="background:var(--fl)"></i>국가하천 6.33 km²</span><span><i style="background:var(--ls)"></i>지방하천 16.35 km²</span></div>
+<p class="small mute" style="margin:8px 0 0">그냥 더하면 22.68인데 겹친 4.18을 빼면 18.50 km². 도시침수 지도도 절반~80%가 하천 지도와 같은 땅이라, 합칠 때 두 번 세지 않게 조심해야 해.</p></div>
+</div>
+<div class="two" style="margin-top:16px">
+<div class="fig"><h4>③ 구례 송정리 관측소 강 수위, 7월 28일 ~ 8월 11일 (m)</h4>
+<div class="plot"><svg id="wl" role="img" aria-label="구례 송정리 수위 그래프"></svg></div>
+<div class="legend"><span><i style="background:var(--fl)"></i>수위</span><span><i style="background:var(--line)"></i>기록 없음</span><span>점선 = 기준선 4개</span></div>
+<p class="small mute" style="margin:8px 0 0">8월 7일 밤부터 물이 불어 8일 12시에 19.57 m. 그 뒤 83시간은 기록이 끊겼어 (관측소가 잠겼거나 고장 난 걸로 보이지만 추측이야).</p></div>
+<div class="fig"><h4>③ 시군구 수위 단계별, 실제로 잠긴 시군구 비율</h4><div class="bars" id="b4"></div>
+<p class="small mute" style="margin:10px 0 0">관측소 1,000곳 중 559곳에 2020년 값이 있어. 시군구 안 관측소 중 가장 높이 넘은 기준선을 그 시군구 값으로 잡았어. 잠긴 집 수와의 순위 상관이 수위 0.54, 홍수특보 0.36이야 (확인용일 뿐, 이걸 보고 규칙을 맞추면 안 돼).</p></div>
+</div>
+
+<h3 style="margin-top:24px">수위 자료의 약점 3개와 고치는 방법 (진행 중)</h3>
+<div class="cards">
+<div class="card"><h3>기준선이 그때랑 달라</h3><p>2020년에 특보가 난 45곳 중 17곳은 지금 기준선으로 보면 주의보도 안 넘어. 예: 밀양 삼랑진교는 2020년 최고 8.5 m, 지금 주의보선 20.9 m. 높이를 재는 0 m가 바뀐 것 같아 (추측).</p><p class="small"><b>고치기:</b> 기준선 대신 그 관측소의 2010~2019년 기록과 비교해서 "평소 해마다 최고치보다 얼마나 높았나"로 잴 거야.</p></div>
+<div class="card"><h3>관측소 없는 시군구 74곳</h3><p>강은 흘러가니까 위쪽 관측소 수위가 아래쪽 동네에도 영향을 줘.</p><p class="small"><b>고치기:</b> 나라에서 만든 "관측소 → 영향 받는 시군구" 표로 퍼뜨리면 값 있는 곳이 155곳 → 186곳이 돼. 두 버전을 다 만들어 둘 거야.</p></div>
+<div class="card"><h3>가장 불었을 때 끊긴 6곳</h3><p>송정리 83시간, 목사동1교 43, 신곡교 31, 신덕리 27, 가탄교 23, 국당리 22시간이 비어 있어.</p><p class="small"><b>고치기:</b> 10분 단위 자료에 값이 남았는지 확인 중이야. 없으면 "적어도 이만큼"으로 표시해.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="c7"><div class="in">
+<span class="ch">7장</span>
+<h2>prior를 숫자로 만드는 법: 아직 정하지 않은, 가장 중요한 부분이야</h2>
+<p>모델은 시군구마다 "여기서 산사태(침수)가 났을 확률" 0~1 숫자 하나를 prior로 받아. 지진은 USGS 지도를 평균만 내면 끝이었는데, 풍수해는 두 칸 다 손이 더 가.</p>
+<h3 style="margin-top:18px">먼저, 모델이 prior를 쓰는 방식</h3>
+<p>지도는 작은 칸 단위 확률이고, 모델이 원하는 건 시군구 전체 확률이야. 그래서 이렇게 바꿔:</p>
+<div class="eq">
+<div class="t"><span class="big" style="color:var(--ls)">p̄</span><span>칸 하나에서 날 확률<br>(시군구 안 평균)</span></div>
+<div class="t"><span class="big">× k</span><span>시군구 안 칸 개수<br>(면적 ÷ 칸 넓이)</span></div>
+<div class="t"><span class="big">= λ</span><span>시군구에서 날 것으로<br>보이는 칸 수</span></div>
+<div class="t"><span class="big">q</span><span>= λ ÷ (1 + λ)<br>시군구 확률 (0~1)</span></div>
+</div>
+<p>여기에 눈금 하나 <b>b</b>가 붙어. b는 λ 전체를 몇 배로 키우거나 줄이는 손잡이야 (λ × e<sup>b</sup>). 지도 값이 전체적으로 너무 크거나 작을 때 이걸로 맞춰.</p>
+<div class="two" style="margin-top:16px"><div class="fig"><h4>구례군에 실제로 넣어 보면 (LHASA 칸 620개)</h4>
+<div class="meter"><span>LHASA 그대로 p̄ 0.561</span><span class="tr"><i style="width:99.7%"></i></span><span class="v">0.997</span></div>
+<p class="small mute" style="margin:0 0 8px">λ = 0.561 × 620 ≈ 348 → q ≈ 0.997</p>
+<div class="meter"><span>일본 USGS 수준 p̄ 0.001</span><span class="tr"><i style="width:38.3%"></i></span><span class="v">0.38</span></div>
+<p class="small mute" style="margin:0">λ = 0.001 × 620 ≈ 0.62 → q ≈ 0.38</p>
+</div><div class="fig"><h4>지진 때는 b를 이렇게 다뤘어</h4>
+<dl class="kv" style="margin:0">
+<dt>산사태</dt><dd>USGS 값을 그대로 믿고 b = 0으로 고정했어. b를 배우게 해 봤더니 하한(−2)에 붙고 나아지지 않았어.</dd>
+<dt>액상화</dt><dd>USGS 값이 실제보다 컸어. 그래서 <b>정답(판독 기록)으로 b를 배우게</b> 했어. b = −4.12가 나왔고 맞히는 정도(AUC)가 0.78 → 0.82로 올랐어.</dd>
+</dl></div></div>
+
+<div class="sub">
+<div class="secthead"><span class="c c-lsp">LS prior</span><h3>산사태: LHASA를 쓰되, 눈금 b를 맞춰야 해</h3></div>
+<div class="pipe"><div class="p"><b>LHASA 16일</b>매일 칸별 확률</div><span class="x">→</span><div class="p"><b>칸마다 최고값</b>16일 중 가장 높은 날</div><span class="x">→</span><div class="p"><b>시군구 평균 p̄</b>구례 0.561</div><span class="x">→</span><div class="p q"><b>눈금 b</b>어떻게 맞추지?</div><span class="x">→</span><div class="p"><b>LS prior</b>0~1</div></div>
+<div class="two"><div>
+<p><b>왜 너무 커?</b> LHASA는 학습할 때 "산사태 난 칸" 9,700개와 "아무 데서나 뽑은 안 난 칸" 100만여 개를 썼어. 실제 세상보다 산사태 칸 비율이 높은 표본으로 배워서 값이 전체적으로 부풀어. 이런 부풀림은 b 같은 상수 하나로 고치는 게 표준 방법이야. 다만 얼마나 줄일지는 논문에서 알 수 없어.</p>
+<p><b>얼마나 커?</b> b = 0으로 넣으면 229곳의 중앙값이 q = 0.98이고, 158곳이 0.9를 넘어. 일본 지진은 중앙값 0.82, 0.9를 넘는 곳이 36%였어.</p>
+</div><div>
+<p><b>주 후보 (확정 아님):</b> 지진 액상화 때처럼 <b>산사태 정답으로 b 하나를 배우는 방식</b>. 그래서 LS GT(산림청 기록)가 꼭 필요해. 정답 없이 b를 미리 정하지 않기로 했어.</p>
+<p class="small mute">참고로 b ≈ −2.3이면 중앙값이 일본 수준이 되지만, 이건 비교용 숫자일 뿐 정한 값이 아니야. 산림청 산사태 예보(등급)는 받으면 확인용 보조 재료로 써.</p>
+</div></div>
+</div>
+
+<div class="sub">
+<div class="secthead"><span class="c c-flp">FL prior</span><h3>침수: 재료 3개를 숫자 하나로 합치는 규칙부터 정해야 해</h3></div>
+<div class="pipe"><div class="p"><b>① 홍수특보</b>0 없음 / 1 주의보 / 2 경보</div><div class="p"><b>② 홍수위험지도</b>침수 넓이 km²</div><div class="p"><b>③ 하천 수위</b>0 ~ 4 단계</div><span class="x">→</span><div class="p q"><b>합치는 규칙</b>아직 없음</div><span class="x">→</span><div class="p"><b>0~1 숫자</b>시군구마다</div><span class="x">→</span><div class="p"><b>눈금 b</b>침수 정답으로 배움 (후보)</div></div>
+<div class="two"><div>
+<p>세 재료는 단위가 다 달라 (등급, 넓이, 단계). 5장 ② 표의 담양처럼 서로 다른 말을 하기도 해. 그래서 "어떻게 하나로 합치나"가 먼저 정해져야 해. 지진에서는 기관이 이 일을 해서 완성품을 줬어.</p>
+<p><b>정할 것:</b> ① 우리가 직접 조립해도 되는지, ② 된다면 어떤 식으로 합칠지, ③ 위험지도는 넓이(km²)로 볼지 시군구 면적 대비 비율로 볼지, ④ 하천 지도와 도시침수 지도를 합칠지 따로 둘지.</p>
+</div><div>
+<p class="note">규칙은 <b>피해 숫자와 정답을 보지 않고</b> 정해야 해. 결과가 잘 나오는 쪽을 골라 버리면 답을 보고 힌트를 만든 셈이야. 그래서 내가 초안을 써서 교수님께 "이런 식이면 될까요" 하고 보여 드리고 확정하려는 거야.</p>
+<p class="small mute">눈금 b는 산사태와 같은 방식(침수 정답으로 배우기)이 후보야. 침수 정답은 이미 있어서 이쪽은 규칙만 정해지면 바로 해 볼 수 있어.</p>
+</div></div>
+</div>
+</div></section>
+
+<section class="band alt" id="c8"><div class="in">
+<span class="ch">8장</span>
+<h2>남은 일과 교수님께 여쭤볼 것</h2>
+<div class="who">
+<div class="box"><h3>너</h3><ol>
+<li><code>hrfco_get2.py</code>가 끝나면 파일 3개 올리기: <code>hrfco_10M_gap.csv</code>, <code>hrfco_wl_1D_2010_2020.csv</code>, <code>hrfco_fail2.csv</code></li>
+<li>data.go.kr → 마이페이지 → 활용신청 현황에서 산림청 API 승인 확인 (15074816 과거산사태, 15074800 예측정보, 15074798 예보발령)</li>
+<li>다 끝나면 한강홍수통제소 인증키 재발급 (예전에 코랩 오류 화면에 찍혔어, 내 실수)</li></ol></div>
+<div class="box"><h3>나</h3><ol>
+<li>10분 자료로 끊긴 6곳이 채워지는지 확인</li>
+<li>2010~2019 기록과 비교한 "평소보다 얼마나 높았나" 값 만들기</li>
+<li>수위를 시군구에 붙이기 (퍼뜨림 / 안 퍼뜨림 두 버전)</li>
+<li>침수 prior 합치는 규칙 초안 (교수님께 보여 드릴 밑그림, 확정 아님)</li>
+<li>산림청 기록이 오면 산사태 정답 정리</li></ol></div>
+</div>
+<h3 style="margin-top:28px">교수님께 여쭤볼 것 8가지</h3>
+<p>전부 "자료는 있는데 어떻게 쓸지"를 정하는 문제야. 결과가 잘 나오는 쪽을 내가 골라 버리면 안 되니까 여쭤보는 거야.</p>
+<div class="qs">
+<div class="q"><h3>① 산사태 prior 눈금 b</h3><p>LHASA 값이 너무 커. 지진 액상화 때처럼 산사태 정답으로 b를 배워도 될까?</p><p class="why">정답이 "1과 모름"뿐이라 b를 배우기에 충분한지도 같이.</p></div>
+<div class="q"><h3>② 침수 prior를 우리가 조립해도 되나</h3><p>완성품이 없어서 재료 3개를 합쳐야 해. 조립 자체가 괜찮은지, 어떤 식으로 합칠지.</p></div>
+<div class="q"><h3>③ 비가 세기와 prior에 같이 들어가는 점</h3><p>비의 양은 세기 칸에, 비에서 나온 자료(특보, 수위)는 prior에 들어가.</p><p class="why">지진도 USGS prior와 PGV가 흔들림 정보를 나눠 가졌어. 두 효과가 갈리는지 실험으로 볼 수 있어.</p></div>
+<div class="q"><h3>④ 문헌 0 규칙, 이대로 써도 되나 (가장 급함)</h3><p>산사태는 공식 피해표 "사방" 칸 0을 돗토리의 "산림 붕괴 칸 공란 = 0"처럼 써서 0을 117곳 줬어 (<a href="#sabang">실제 예시</a>). LS는 자연 사면 산사태와 토석류만 세기로 해서(인공 사면 제외) 이 칸 범위와 맞아. 남은 걱정은 집 피해와 같은 정부 보고에서 나온 항목이라는 점이야. 이걸 정답으로 써도 되는지.</p><p class="why">침수는 "침수 없음" 근거를 아직 한 곳도 못 찾아서 정답이 여전히 전부 1이야 (채점 불가). 그리고 한강 수위로 올림픽대로·지하차도가 잠긴 서울 5개 구를 FL=1로 셀지도 정해 주셔야 해 (<a href="#riverroad">강 단면 그림</a>).</p></div>
+<div class="q"><h3>⑤ 위험지도: 넓이로 볼까, 비율로 볼까</h3><p>넓은 군은 잠기는 넓이가 커도 비율은 작고, 작은 구는 반대야. 어느 쪽이냐에 따라 순서가 바뀌어.</p></div>
+<div class="q"><h3>⑥ "집 침수" 숫자를 피해 칸(y)에 넣을까, 정답(GT)에 쓸까 → 12월 9일 (나)로 바꿈, 확인 부탁</h3><p>집이 잠겼다(침수 &gt; 0)는 건 하천범람이든 내수침수든 FL이 났다는 뜻이라, 사실로는 "침수 &gt; 0 → FL 1"이 맞아. 실제로 침수흔적도 1인 65곳은 전부 집 침수가 있는 129곳 안에 있어 (집 침수 없는데 흔적도만 있는 곳 0곳). 문제는 <b>같은 숫자를 모델 입력과 정답에 둘 다 쓰면 안 된다</b>는 거야. 모델이 본 숫자로 채점하면 점수가 높게 나와도 의미가 없어. 지진 때도 피해 6칸(사망·중상·경상·전파·반파·일부파손)과 정답(판독 지도·문헌)은 따로였고, 피해 칸 중에 "액상화로 기운 집 수" 같은 칸은 없었어.</p>
+<p class="why">(가) 지금처럼 피해 6번째 칸(지진 일부파손 자리)에 넣기 → 정답은 침수흔적도·문헌으로만, 집 침수 있는 64곳은 NA. 대신 모델이 이 칸만 보고 FL을 거의 바로 알아채. (나) 피해 칸에서 빼고 5칸으로 → 집 침수 &gt; 0인 129곳을 FL 1로 쓸 수 있어 (65 → 129). 지진 구조에 더 가깝지만, 칸 수가 바뀌는 거라 모델 쪽 확인이 필요해.</p><p class="why"><b>지금 한 것:</b> 사망·실종을 나눠서 6칸(사망·실종·부상·이재민·전파·반파)을 유지했어. 모델 코드는 그대로고 로더만 바꿨어. 집 침수 &gt; 0인 129곳은 FL 1이야. 남은 걱정: 이재민이 집 침수와 순위 상관 0.84라서, 모델이 정답을 일부 미리 보는 셈이야.</p></div>
+<div class="q"><h3>⑦ 2020년 호우 기간을 사건 하나로 봐도 되나</h3><p>이름 없는 15일 기간을 지진처럼 사건 하나로 써도 되는지, 태풍은 나중으로 미뤄도 되는지.</p></div>
+<div class="q"><h3>⑧ 산사태 정답의 0은 어떻게 얻나 → 1차 답: 피해표 사방 칸</h3><p>12월 9일에 공식 피해표의 사방 칸 0으로 117곳을 0으로 줬어 (<a href="#sabang">실제 예시</a>, 질문 ④). 영상 판독이나 기관 요청은 이 방법이 안 된다고 하실 때의 다음 길이야.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="c9"><div class="in">
+<span class="ch">9장</span>
+<h2>용어 풀이</h2>
+<dl class="glo">
+<dt>C2Z</dt><dd>랩의 지진 피해 모델. 피해 숫자로 숨은 원인을 추정해.</dd>
+<dt>LS / FL / LQ</dt><dd>LS 산사태(+토석류), FL 침수(하천범람+내수침수), LQ 액상화(지진 전용).</dd>
+<dt>prior</dt><dd>일어나기 전 짐작. 시군구마다 0~1.</dd>
+<dt>GT</dt><dd>실제로 난 곳 기록. 채점용 답안지.</dd>
+<dt>눈금 b</dt><dd>prior 전체를 키우거나 줄이는 손잡이 하나.</dd>
+<dt>세기 / 노출</dt><dd>비의 양 / 거기 있던 사람과 집.</dd>
+<dt>NA</dt><dd>"모름". 0(조사했는데 안 남)과 달라.</dd>
+<dt>홍수특보</dt><dd>홍수통제소가 강 관측소별로 내는 홍수주의보·경보. 기상청 호우특보와 달라.</dd>
+<dt>기준선 4개</dt><dd>관측소마다 정한 수위: 관심 → 주의보 → 경보 → 심각. 구례 송정리 10.5 / 16.0 / 18.5 / 20.6 m.</dd>
+<dt>AUC</dt><dd>맞히는 정도 점수. 0.5는 찍기, 1은 완벽.</dd>
+<dt>API, 인증키</dt><dd>자료를 프로그램으로 받는 창구와 출입증. 키는 채팅이나 코드에 붙이지 말고 스크립트가 물을 때만 넣어.</dd>
+<dt>시험판(파일럿)</dt><dd>사건 하나로 끝까지 해 보는 연습. 결과를 일반화 증거로 쓰지 않아.</dd>
+</dl>
+<p class="small mute" style="margin-top:20px">2026년 12월 9일 기준. 표와 그래프의 숫자는 실제 자료에서 뽑은 값이고, 개념 그림(산사태·침수 단면, 맨 위 풍경)은 이해를 돕기 위해 단순하게 그린 거야.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rows=(el,data,cls)=>{const mx=Math.max(...data.map(d=>d[1]));$(el).innerHTML=data.map(d=>`<div class="bar"><span>${d[0]}</span><span class="tr"><i class="${d[3]||cls||''}" style="width:${(d[1]/mx*100).toFixed(1)}%"></i></span><span class="v">${d[2]}</span></div>`).join('')};
+rows('bRain',[['가장 적은 59곳',75,'75동'],['둘째 56곳',334,'334동'],['셋째 57곳',1809,'1,809동'],['가장 많은 57곳',5868,'5,868동']]);
+rows('bGT',[['흔적도 기록 있음 → 1',65,'65곳'],['기록 없음, 집 침수 있음 → 1',64,'64곳'],['기록 없음, 집 침수 0 → NA',100,'100곳','G']]);
+rows('b1',[['경보 (62곳)',33/62,'33곳 · 53%'],['주의보 (37곳)',9/37,'9곳 · 24%'],['없음 (130곳)',23/130,'23곳 · 18%']]);
+rows('b4',[['4 심각 (30곳)',22/30,'22곳 · 73%'],['3 경보 (36곳)',20/36,'20곳 · 56%'],['2 주의보 (40곳)',12/40,'12곳 · 30%'],['1 관심 (29곳)',6/29,'6곳 · 21%'],['0 안 넘음 (20곳)',1/20,'1곳 · 5%'],['관측소 없음 (74곳)',4/74,'4곳 · 5%','G']]);
+
+const rain=(n,w)=>{let s='<g class="rain" stroke="var(--water)" stroke-width="2" stroke-linecap="round">';for(let i=0;i<n;i++){const x=12+i*(w-24)/(n-1);s+=`<line x1="${x}" y1="10" x2="${x-5}" y2="22"/><line x1="${x+12}" y1="30" x2="${x+7}" y2="42"/>`}return s+'</g>'};
+const house=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-14" y="-18" width="28" height="22" fill="light-dark(#fff3dc,#e9d9b8)" stroke="#8a5a3a"/><path d="M-19 -17 L0 -32 L19 -17Z" fill="#b5583a"/><rect x="-4" y="-8" width="8" height="12" fill="#8a5a3a"/></g>`;
+const svgs={
+slide:`<svg viewBox="0 0 320 170" role="img" aria-label="산사태 단면 그림">${rain(9,320)}<path d="M0 170 L0 120 L90 50 L130 48 L210 120 L320 120 L320 170Z" fill="var(--hill)"/><path d="M0 170 L0 128 L92 58 L126 56 L196 128 L320 128 L320 170Z" fill="var(--ground)"/><path d="M108 56 Q150 84 168 120 Q150 126 122 118 Q112 88 108 56Z" fill="var(--ls)" opacity=".85"/><path d="M118 70 L160 112" stroke="var(--ls)" stroke-width="4" marker-end="url(#ah)"/>${house(262,128,1)}<text x="40" y="150" font-size="12">사면</text><text x="170" y="78" font-size="12" style="fill:var(--ls);font-weight:700">흙이 미끄러짐</text></svg>`,
+debris:`<svg viewBox="0 0 320 170" role="img" aria-label="토석류 단면 그림">${rain(9,320)}<path d="M0 170 L0 90 L70 50 L120 80 L170 40 L250 110 L320 116 L320 170Z" fill="var(--hill)"/><path d="M110 70 Q140 110 190 140 L250 150 L230 160 Q150 150 100 84Z" fill="var(--ls)" opacity=".8"/>${[[130,100],[155,122],[180,138],[210,148]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#6b4a33"/>`).join('')}${house(282,118,1)}<text x="18" y="132" font-size="12">계곡</text><text x="186" y="64" font-size="12" style="fill:var(--ls);font-weight:700">물 + 흙 + 돌</text></svg>`,
+river:`<svg viewBox="0 0 320 170" role="img" aria-label="하천범람 단면 그림">${rain(9,320)}<rect x="0" y="118" width="320" height="52" fill="var(--ground)"/><path d="M110 118 L130 98 L150 118Z M170 118 L190 98 L210 118Z" fill="var(--hill)"/><rect x="132" y="104" width="56" height="40" fill="var(--water)"/><rect x="0" y="106" width="320" height="12" fill="var(--water)" opacity=".7"/>${house(50,112,1)}${house(270,112,1)}<path d="M120 80 L205 80" stroke="var(--fl)" stroke-width="4" marker-end="url(#ahb)"/><text x="138" y="160" font-size="12">하천</text><text x="108" y="70" font-size="12" style="fill:var(--fl);font-weight:700">강물이 둑을 넘음</text></svg>`,
+pluvial:`<svg viewBox="0 0 320 170" role="img" aria-label="내수침수 단면 그림">${rain(9,320)}<rect x="0" y="120" width="320" height="50" fill="var(--ground)"/><rect x="0" y="112" width="320" height="8" fill="#7a7f88"/><rect x="0" y="100" width="320" height="12" fill="var(--water)" opacity=".75"/>${house(50,112,1)}${house(270,112,1)}<rect x="150" y="112" width="20" height="6" fill="#33363c"/><path d="M160 118 L160 148 L240 148" stroke="#7a7f88" stroke-width="8" fill="none"/><circle cx="160" cy="134" r="8" fill="var(--ls)"/><path d="M156 130 L164 138 M164 130 L156 138" stroke="#fff" stroke-width="2"/><text x="186" y="140" font-size="12">배수관이 꽉 참</text><text x="104" y="84" font-size="12" style="fill:var(--fl);font-weight:700">빗물이 길에 고임</text></svg>`};
+const defs=`<svg width="0" height="0" style="position:absolute"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="var(--ls)"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="var(--fl)"/></marker></defs></svg>`;
+const C=[
+['L','LS ①','산사태 (사면 붕괴)','Slope slide','산지 자연 비탈의 흙이나 바위가 빗물에 약해져 아래로 미끄러지거나 무너지는 것. 비교적 그 자리 근처에서 끝나.','slide','비 → 흙이 젖음 → 비탈이 버티지 못함 → 무너짐','산비탈 아래 집·도로가 흙에 묻히거나 부서져. 2020년 장마 때 전남 곡성군은 피해표 사방 칸에 29군데·5.9 ha가 적혔어. 도로 공사로 깎은 비탈(절개지)·축대가 무너진 건 <b>인공 사면이라 우리 LS에서 빼</b>.'],
+['L','LS ②','토석류','Debris flow','흙·돌·나무가 물과 섞여 걸쭉한 흙탕물처럼 계곡을 따라 빠르게 흘러내리는 것. 수백 m ~ 수 km를 가서 계곡 입구 마을까지 덮쳐.','debris','비 → 흙과 물이 섞임 → 계곡을 따라 이동 → 아래에 쌓임','2011년 서울 우면산. 산사태가 먼저 나고 그 흙이 계곡물과 섞여 토석류가 되는 경우가 많아.'],
+['F','FL ③','하천범람','Fluvial flooding','강물이 불어나 둑(제방)을 넘거나 둑이 무너져서, 평소 물이 없던 주변 땅이 잠기는 것.','river','비 → 강물이 불어남 → 둑을 넘음 → 주변 마을이 잠김','2020년 장마 때 섬진강이 넘쳐 구례·곡성·남원의 마을과 논이 잠겼어.'],
+['F','FL ④','내수침수','Pluvial flooding','강이 넘친 게 아니라, 짧은 시간에 쏟아진 빗물이 하수도로 다 빠지지 못해 도로와 낮은 곳에 고이는 것. 도시침수라고도 해.','pluvial','비 → 빗물이 한꺼번에 몰림 → 배수 용량 초과·역류 → 잠김','강이 안 넘쳐도 생겨. 2022년 8월 서울 강남 도로, 반지하, 지하차도 침수.']];
+$('cards').innerHTML=defs+C.map(c=>`<div class="card ${c[0]}"><span class="small mute" style="font-weight:700">${c[1]}</span><h3>${c[2]}</h3><div class="en">${c[3]}</div><p>${c[4]}</p>${svgs[c[5]]}<div class="chain">${c[6]}</div><p class="small"><b>예시</b> ${c[7]}</p></div>`).join('');
+
+{let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="light-dark(#9fb3c8,#1b2436)"/><stop offset="1" stop-color="light-dark(#e6edf4,#26324a)"/></linearGradient></defs><rect width="1200" height="430" fill="url(#sk)"/>`;
+for(const [x,y,r] of [[160,60,60],[230,48,70],[320,64,55],[620,50,70],[700,40,80],[800,58,60],[1020,52,70],[1100,64,60]])s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="light-dark(#7f8fa3,#3a465c)" opacity=".85"/>`;
+s+='<g class="rain" stroke="light-dark(#5a87b5,#6f9fd1)" stroke-width="2.2" stroke-linecap="round" opacity=".75">';let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;for(let i=0;i<120;i++){const x=rnd()*1200,y=90+rnd()*150;s+=`<line x1="${x}" y1="${y}" x2="${x-6}" y2="${y+16}"/>`}s+='</g>';
+s+=`<path d="M0 430 L0 210 L120 120 L200 150 L300 90 L430 210 L520 270 L520 430Z" fill="light-dark(#6f8f5c,#2f4a2c)"/><path d="M0 430 L0 240 L120 160 L200 185 L300 130 L420 240 L520 290 L520 430Z" fill="var(--hill)"/><path d="M170 168 Q200 200 214 250 Q190 258 168 246 Q160 206 170 168Z" fill="var(--ls)" opacity=".9"/><path d="M285 122 Q330 200 380 260 Q420 300 470 320 L440 334 Q370 310 330 262 Q290 200 272 128Z" fill="var(--ls)" opacity=".8"/>${[[330,220],[360,252],[395,283],[430,306]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#6b4a33"/>`).join('')}<rect x="0" y="330" width="1200" height="100" fill="var(--ground)"/><path d="M520 330 L560 300 L600 330Z M760 330 L800 300 L840 330Z" fill="var(--hill)"/><rect x="590" y="312" width="180" height="60" fill="var(--water)"/><rect x="430" y="318" width="470" height="14" fill="var(--water)" opacity=".75"/><rect x="900" y="324" width="300" height="8" fill="#6f747d"/><rect x="900" y="312" width="300" height="12" fill="var(--water)" opacity=".75"/>${[[1000,312,22,70],[1060,312,30,96],[1130,312,24,80]].map(([x,y,w,h])=>`<rect x="${x}" y="${y-h}" width="${w*2}" height="${h}" fill="light-dark(#b9c0cb,#3d4555)"/>`).join('')}${house(470,326,1.3)}${house(520,328,1.1)}${house(870,326,1.3)}${house(240,262,1.1)}`;
+const pin=(x,y,n,c)=>`<g><circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:#fff;font-size:16px;font-weight:700">${n}</text></g>`;
+s+=pin(150,190,1,'var(--ls)')+pin(330,180,2,'var(--ls)')+pin(680,280,3,'var(--fl)')+pin(1050,290,4,'var(--fl)');
+$('hero').innerHTML=s}
+
+const tl=$('tl');
+const drawTl=()=>{const W=tl.clientWidth,H=tl.clientHeight;if(!W)return;const L=10,R=10,x=d=>L+d/15*(W-L-R);let s='<g class="lab">';
+s+=`<rect x="${x(0)}" y="40" width="${x(15)-x(0)}" height="40" rx="6" fill="var(--line)"/><rect x="${x(3)}" y="40" width="${x(6)-x(3)}" height="40" rx="6" fill="var(--fl)" opacity=".55"/><rect x="${x(10)}" y="40" width="${x(12)-x(10)}" height="40" rx="6" fill="var(--fl)"/>`;
+s+=`<text x="${(x(3)+x(6))/2}" y="30" text-anchor="middle">중부 (8월 초)</text><text x="${Math.min((x(10)+x(12))/2,W-70)}" y="30" text-anchor="middle">남부·섬진강 (8/7~8)</text>`;
+(W<520?[0,5,10,15]:[0,2,4,6,8,10,12,14,15]).forEach(d=>{const m=d<4?7:8,dd=d<4?28+d:d-3;s+=`<text x="${x(d)}" y="104" text-anchor="${d==0?'start':d==15?'end':'middle'}">${d==15?'8/11':m+'/'+dd}</text>`});
+s+=`<text x="${x(0)}" y="${H-12}">15일 = 사건 하나로 집계</text></g>`;tl.innerHTML=s};
+const roT=new ResizeObserver(drawTl);roT.observe(tl);
+
+const rot=$('rot');
+const drawRot=()=>{const W=rot.clientWidth,H=rot.clientHeight;if(!W)return;const gw=Math.min(150,(W-80)/2),cw=gw/6,ch=Math.min(14,(H-50)/9),y0=30;let s='<g class="lab">';
+const gx=10;for(let r=0;r<6;r++)for(let c=0;c<6;c++)s+=`<rect x="${gx+c*cw}" y="${y0+r*ch}" width="${cw-2}" height="${ch-2}" fill="${r==0||c==0?'var(--mute)':'var(--line)'}" opacity="${r==0||c==0?.5:1}"/>`;
+s+=`<text x="${gx}" y="${y0-10}">받은 엑셀</text><text x="${gx}" y="${y0+6*ch+16}">줄 = 피해 항목 69개</text><text x="${gx}" y="${y0+6*ch+32}">칸 = 시군구 190곳</text>`;
+const ax=gx+gw+12;s+=`<path d="M${ax} ${y0+3*ch} L${ax+36} ${y0+3*ch}" stroke="var(--ink)" stroke-width="2" marker-end="url(#rah)"/>`;
+const bx=ax+56,bw=Math.min(150,W-bx-10),bcw=bw/7;for(let r=0;r<8;r++)for(let c=0;c<7;c++)s+=`<rect x="${bx+c*bcw}" y="${y0+r*ch*.75}" width="${bcw-2}" height="${ch*.75-2}" fill="${c==0?'var(--fl)':'var(--line)'}" opacity="${c==0?.5:1}"/>`;
+s+=`<text x="${bx}" y="${y0-10}">모델용 표</text><text x="${bx}" y="${y0+6*ch+16}">줄 = 시군구 229곳</text><text x="${bx}" y="${y0+6*ch+32}">칸 = 피해 6가지</text></g><defs><marker id="rah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="var(--ink)"/></marker></defs>`;rot.innerHTML=s};
+const roR=new ResizeObserver(drawRot);roR.observe(rot);
+
+const wl=[4.31,4.33,4.32,4.32,4.31,4.33,4.33,4.34,4.39,4.64,4.98,5.26,5.38,5.44,5.45,5.44,5.43,5.41,5.4,5.4,5.5,5.7,6.07,6.7,7.32,7.74,8.09,8.41,8.62,8.66,8.56,8.41,8.2,7.97,7.76,7.61,7.47,7.47,7.76,8.14,8.51,8.87,9.17,9.31,9.34,9.28,9.19,9.05,8.91,8.73,8.54,8.34,8.15,7.98,7.82,7.66,7.53,7.39,7.27,7.17,7.06,6.99,7.04,7.2,7.45,7.96,8.45,8.69,8.78,8.79,8.78,8.73,8.69,8.62,8.57,8.55,8.47,8.36,8.22,8.07,7.96,7.9,7.95,8.04,8.18,8.25,8.27,8.24,8.17,8.08,8.04,8.12,8.22,8.32,8.37,8.35,8.32,8.25,8.18,8.06,7.93,7.77,7.62,7.5,7.4,7.34,7.32,7.24,7.19,7.18,7.14,7.12,7.05,7.02,6.97,6.99,6.99,6.94,6.95,6.94,6.91,6.93,6.9,6.87,6.87,6.9,6.87,6.84,6.82,6.8,6.79,6.77,6.74,6.73,6.72,6.68,6.67,6.64,6.65,6.63,6.58,6.59,6.57,6.57,6.55,6.51,6.52,6.48,6.47,6.42,6.34,6.24,6.16,6.05,5.96,5.91,5.89,5.86,5.83,5.82,5.8,5.81,5.77,5.77,5.78,5.76,5.78,5.79,5.8,5.78,5.76,5.74,5.72,5.67,5.6,5.53,5.45,5.41,5.36,5.32,5.3,5.28,5.26,5.25,5.22,5.2,5.14,5.07,4.96,4.89,4.84,4.8,4.8,4.78,4.77,4.77,4.76,4.75,4.74,4.73,4.74,4.72,4.71,4.69,4.67,4.63,4.61,4.58,4.64,4.64,4.66,4.78,5.09,5.47,5.8,5.98,6.05,6.02,6.0,5.99,6.05,6.12,6.2,6.27,6.35,6.41,6.42,6.5,6.59,6.63,6.69,6.76,6.79,6.85,6.95,7.12,7.29,7.47,7.65,7.77,7.8,7.81,7.7,7.6,7.45,7.39,7.77,7.93,7.84,7.69,7.58,7.51,7.45,7.49,7.55,7.61,7.91,8.73,10.37,12.59,14.32,15.5,16.27,16.66,16.74,16.63,16.76,16.95,17.0,16.88,17.07,17.8,18.54,18.93,19.09,19.28,19.57];
+const N=360,TH=[[10.5,'관심 10.5'],[16,'주의보 16.0'],[18.5,'경보 18.5'],[20.6,'심각 20.6']];
+const sv=$('wl');
+const drawWl=()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const L=30,R=W<520?8:84,T=12,B=28,x=i=>L+i/(N-1)*(W-L-R),y=v=>T+(1-v/22)*(H-T-B);
+let s=`<rect x="${x(wl.length)}" y="${T}" width="${x(N-1)-x(wl.length)}" height="${H-T-B}" fill="var(--line)"/><g class="lab">`;
+s+=`<text x="${(x(wl.length)+x(N-1))/2}" y="${y(6)}" text-anchor="middle">기록 없음</text><text x="${(x(wl.length)+x(N-1))/2}" y="${y(6)+17}" text-anchor="middle">83시간</text>`;
+for(const v of [0,5,10,15,20])s+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+TH.forEach(([v,lab],k)=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${k>1?'var(--ls)':'var(--mute)'}" stroke-dasharray="4 4"/>`;if(W>=520)s+=`<text x="${W-R+6}" y="${y(v)+4}">${lab}</text>`});
+(W<520?[0,4,8,12]:[0,2,4,6,8,10,12,14]).forEach(d=>{const m=d<4?7:8,dd=d<4?28+d:d-3;s+=`<text x="${x(d*24)}" y="${H-8}" text-anchor="middle">${m}/${dd}</text>`});
+s+=`</g><polyline fill="none" stroke="var(--fl)" stroke-width="2" stroke-linejoin="round" points="${wl.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`;
+const pi=wl.length-1;s+=`<circle cx="${x(pi)}" cy="${y(wl[pi])}" r="4" fill="var(--fl)"/><g class="lab"><text x="${x(pi)-8}" y="${y(wl[pi])+18}" text-anchor="end">8/8 12시 19.57 m</text></g>`;
+sv.innerHTML=s};
+const roW=new ResizeObserver(drawWl);roW.observe(sv);
+
+const vv=$('venn');
+const ov=(r1,r2,d)=>{if(d>=r1+r2)return 0;if(d<=Math.abs(r1-r2))return Math.PI*Math.min(r1,r2)**2;const a=r1*r1*Math.acos((d*d+r1*r1-r2*r2)/(2*d*r1)),b=r2*r2*Math.acos((d*d+r2*r2-r1*r1)/(2*d*r2)),c=.5*Math.sqrt((-d+r1+r2)*(d+r1-r2)*(d-r1+r2)*(d+r1+r2));return a+b-c};
+const drawV=()=>{const W=vv.clientWidth,H=vv.clientHeight;if(!W)return;const r1=Math.sqrt(6.33/Math.PI),r2=Math.sqrt(16.35/Math.PI);let lo=Math.abs(r2-r1),hi=r1+r2;for(let k=0;k<60;k++){const m=(lo+hi)/2;ov(r1,r2,m)>4.18?lo=m:hi=m}const d=(lo+hi)/2,sc=Math.min((W-20)/(r1+d+r2),(H-30)/(2*r2)),cx=(W-(r1+d+r2)*sc)/2,c1=cx+r1*sc,c2=c1+d*sc,cy=H/2+8;
+vv.innerHTML=`<circle cx="${c2}" cy="${cy}" r="${r2*sc}" fill="var(--ls)" fill-opacity=".2" stroke="var(--ls)" stroke-width="1.5"/><circle cx="${c1}" cy="${cy}" r="${r1*sc}" fill="var(--fl)" fill-opacity=".28" stroke="var(--fl)" stroke-width="1.5"/><g class="lab"><text x="${c2+r2*sc*.4}" y="${cy+4}" text-anchor="middle">지방하천</text><text x="${(c1+r1*sc+c2-r2*sc)/2}" y="${cy-r1*sc-10}" text-anchor="middle">겹침 4.18</text></g>`};
+const roV=new ResizeObserver(drawV);roV.observe(vv);
+}
+</script>
+</body>
+</html>
