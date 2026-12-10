@@ -135,6 +135,8 @@ GT_FL_FLAG_COLUMN: str = "fl_flag"
 # 통계 시트의 note 컬럼. 피해 엑셀에 줄이 없어 0으로 채운 시군구에는 이 글로 시작하는 메모가 있다.
 NOTE_COLUMN: str = "note"
 NO_REPORT_NOTE_PREFIX: str = "피해 엑셀에 줄이 없어"
+# 1 = 피해 엑셀에 있고 69개 항목 중 하나라도 0이 아닌 시군구. 0 = 엑셀에 없거나 모든 항목이 0.
+DAMAGE_LISTED_COLUMN: str = "damage_listed"
 
 MISSING_MARKS: tuple[str, ...] = ("", "-", "–", "—")
 NA_TEXTS: tuple[str, ...] = ("", "NA", "NaN", "nan", "N/A")
@@ -182,6 +184,12 @@ class FloodConfig:
         False = 피해 0건으로 본다 (정부 공식 집계 기준).
         True  = "모름"으로 본다. 그 행의 피해 6채널이 모두 obs_mask=False가 된다.
 
+    only_damage_listed
+        True(기본) = 지진처럼 "피해 수치가 있는 시군구"만 모델에 쓴다 (2026-12-10 랩미팅 결정).
+        통계 시트의 damage_listed 칸이 0인 행(피해 엑셀에 없거나 69개 항목이 모두 0)을 뺀다.
+        그 칸이 없는 시트는 note로 알아본 "피해 엑셀에 줄이 없는" 행만 뺀다.
+        False = 예전처럼 229개 시군구를 모두 쓴다.
+
     ls_cell_arcsec
         산사태 면적 항 log_k_ls = log(시군구 면적 / 칸 하나 넓이)의 칸 크기(초).
         지진은 USGS 7.5″ 칸이었고, LS prior 후보인 NASA LHASA는 30″(1/120도) 칸이라 기본값이 30이다.
@@ -199,6 +207,7 @@ class FloodConfig:
     fl_na_as_zero: bool = False
     mask_channels: tuple[str, ...] = ()
     no_report_as_missing: bool = False
+    only_damage_listed: bool = True
     ls_cell_arcsec: float = 30.0
     fl_cell_arcsec: float | None = None
 
@@ -330,6 +339,11 @@ def _prepare_stats_sheet(path: str | Path, event: str, config: FloodConfig) -> p
     else:
         no_report = pd.Series(False, index=df.index)
     result["no_report"] = no_report
+    if DAMAGE_LISTED_COLUMN in df.columns:
+        listed = pd.to_numeric(df[DAMAGE_LISTED_COLUMN], errors="coerce").eq(1)
+    else:
+        listed = ~no_report
+    result["damage_listed"] = listed.astype(bool)
 
     for channel in FLOOD_CHANNELS:
         total = pd.Series(0.0, index=df.index)
@@ -415,6 +429,7 @@ def _merge_event(
     has_covariates = merged[["wood_ratio", "mountain_ratio"]].notna().all(axis=1) & merged[["wood_ratio", "mountain_ratio"]].apply(lambda s: s.between(0, 1)).all(axis=1)
     has_area = merged["area_km2"].notna() & (merged["area_km2"] > 0)
     known_sido = merged["sido"].isin(SIDO_CAPITAL_LAT.keys())
+    damage_listed = merged["damage_listed"] | (not config.only_damage_listed)
 
     usable = (
         has_material_row
@@ -426,6 +441,7 @@ def _merge_event(
         & has_covariates
         & has_area
         & known_sido
+        & damage_listed
     )
 
     excluded = merged.loc[~usable].copy()
@@ -439,6 +455,7 @@ def _merge_event(
     excluded.loc[~has_covariates, "exclude_reason"] += "단독주택·산지 비율 결측 또는 0~1 밖; "
     excluded.loc[has_material_row & ~has_area, "exclude_reason"] += "면적 결측 또는 0 이하; "
     excluded.loc[~known_sido, "exclude_reason"] += "시도 이름을 위도표에서 못 찾음; "
+    excluded.loc[~damage_listed, "exclude_reason"] += "피해 수치 없음(피해 엑셀에 없거나 모든 항목 0); "
     excluded["event"] = event
 
     model = merged.loc[usable].drop(columns="_merge").copy()

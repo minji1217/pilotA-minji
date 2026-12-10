@@ -14,7 +14,7 @@ b, g = load_flood_eval_inputs(S, M, G, cfg); b = attach_flood_labels(b, g); b.va
 st = pd.read_excel(S, sheet_name='2020 장마', header=4, dtype={'시군구코드': str}).set_index('시군구코드')
 mt = pd.read_excel(M, sheet_name='2020 장마', header=4, dtype={'시군구코드': str}).set_index('시군구코드')
 codes = list(b.municipality_code)
-w = st.loc[codes, 'detached_ratio'].to_numpy(float); m = st.loc[codes, 'mountain_ratio'].to_numpy(float)
+w = st.loc[codes, 'wooden_ratio'].to_numpy(float); m = st.loc[codes, 'mountain_ratio'].to_numpy(float)
 assert np.allclose(b.z_wood.numpy(), (w - w.mean()) / w.std(ddof=1)) and np.allclose(b.z_mtn.numpy(), (m - m.mean()) / m.std(ddof=1))
 a = mt.loc[codes, 'area_km2'].to_numpy(float); lat = st.loc[codes, '시도'].map(SIDO_CAPITAL_LAT).to_numpy(float); d = 30/3600
 assert np.allclose(b.log_k_ls.numpy(), np.log(a / ((d*111.32*np.cos(np.radians(lat))) * (d*111.32))))
